@@ -18,6 +18,7 @@ const extraStylesheets = ['css/admin-dashboard.css'];
   hideFab={true}
   bodyClass="hbl-admin-body"
   disableTracking={true}
+  skipCoreStyles={true}
 >
   <Fragment slot="head">
     <meta name="robots" content="noindex, nofollow">
@@ -69,7 +70,7 @@ const extraStylesheets = ['css/admin-dashboard.css'];
         </button>
       </div>
 
-      <nav class="hbl-sb-nav">
+      <div class="hbl-sb-nav" role="navigation" aria-label="Admin sections">
         <div class="hbl-sb-group-label">Analytics</div>
         <button type="button" class="hbl-nav-item active" data-tab="overview">
           <span class="hbl-sb-icon">📊</span><span class="hbl-sb-text">Overview</span>
@@ -106,7 +107,7 @@ const extraStylesheets = ['css/admin-dashboard.css'];
         <button type="button" class="hbl-nav-item" data-tab="settings">
           <span class="hbl-sb-icon">⚙️</span><span class="hbl-sb-text">Settings</span>
         </button>
-      </nav>
+      </div>
 
       <div class="hbl-sb-footer">
         <a href="index.html" target="_blank" rel="noopener" class="hbl-sb-site-link">
