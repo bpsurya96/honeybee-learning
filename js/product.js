@@ -52,6 +52,50 @@ function buildDivineWALink(prod) {
     return 'https://wa.me/918883624873?text=' + msg;
 }
 
+function getCanonicalProductCategory(prod) {
+    if (!prod) return 'Other Learning';
+    if (prod.productType === 'divine' || String(prod.id || '').startsWith('ds-')) return 'Story Books';
+    if (prod.productType === 'reusable') return 'Reusable Books';
+    if (prod.productType === 'activity') {
+        if (prod.title && prod.title.toLowerCase().includes('ocean')) return 'Ocean Learning Kits';
+        return 'Activity Books';
+    }
+    return 'Other Learning';
+}
+
+function trackProductEvent(eventName, prod, opts = {}) {
+    if (!window.HBLTracker || !prod) return;
+    window.HBLTracker.track(eventName, {
+        productId: String(prod.id),
+        productName: prod.title,
+        productCategory: getCanonicalProductCategory(prod),
+        dedupeKey: opts.dedupeKey,
+        keepalive: opts.keepalive,
+        metadata: Object.assign({ price: prod.price }, opts.metadata || {})
+    });
+}
+
+function bindPersonalisationTracking(prod) {
+    if (!prod) return;
+    const fireStarted = () => trackProductEvent('personalisation_started', prod, {
+        dedupeKey: 'ps_' + prod.id
+    });
+    ['pcChildName', 'pcChildAge', 'pcTheme', 'custChildName', 'custAge', 'customThemeInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.dataset.hblTracked) {
+            el.dataset.hblTracked = '1';
+            el.addEventListener('focus', fireStarted, { once: true });
+            el.addEventListener('change', fireStarted, { once: true });
+        }
+    });
+    document.querySelectorAll('.theme-chip, .pt-card').forEach(el => {
+        if (!el.dataset.hblTracked) {
+            el.dataset.hblTracked = '1';
+            el.addEventListener('click', fireStarted, { once: true });
+        }
+    });
+}
+
 function initProduct() {
     const params = new URLSearchParams(window.location.search);
     const rawId = params.get('id');
@@ -68,6 +112,9 @@ function initProduct() {
         initDivineProduct(p);
         return;
     }
+
+    trackProductEvent('product_details_viewed', p, { dedupeKey: 'pdv_' + p.id });
+    bindPersonalisationTracking(p);
 
     // Dynamic Title & Meta
     document.title = (p.title || 'Personalised Activity Book') + ' — HoneyBee Learning';
@@ -361,6 +408,9 @@ function initDivineProduct(prod) {
     const godColor = DIVINE_GOD_COLORS[prod.godCharacter] || '#4A0E8F';
     const waLink = buildDivineWALink(prod);
 
+    trackProductEvent('product_details_viewed', prod, { dedupeKey: 'pdv_' + prod.id });
+    bindPersonalisationTracking(prod);
+
     document.title = prod.title + ' — HoneyBee Learning | Divine Story Books';
     
     // Badge
@@ -432,6 +482,17 @@ function handleMainOrderClick() {
     if (p.productType === 'divine' || (p.id && String(p.id).startsWith('ds-'))) {
         const nameEl = document.getElementById('pcChildName');
         const childName = (nameEl ? nameEl.value.trim() : '') || 'My Child';
+        if (nameEl && nameEl.value.trim()) {
+            trackProductEvent('personalisation_completed', p, {
+                dedupeKey: 'pc_' + p.id,
+                metadata: { has_child_name: true, type: 'divine' }
+            });
+        }
+        trackProductEvent('whatsapp_order_clicked', p, {
+            keepalive: true,
+            dedupeKey: 'wa_' + p.id + '_' + Math.floor(Date.now() / 3000),
+            metadata: { context: 'product_order_btn_divine' }
+        });
         const msg = `Hi HoneyBee Learning! 🕉️\nI would like to order the Divine Story Book:\n• Story: ${p.title} (₹${p.price})\n• Child's Name: ${childName}\n\nPlease share sample pages & payment details!`;
         window.open(`https://wa.me/918883624873?text=${encodeURIComponent(msg)}`, '_blank');
         return;
@@ -463,12 +524,27 @@ function handleMainOrderClick() {
             return;
         }
 
+        trackProductEvent('personalisation_completed', p, {
+            dedupeKey: 'pc_' + p.id,
+            metadata: { theme: theme, age: childAge, has_child_name: true }
+        });
+        trackProductEvent('whatsapp_order_clicked', p, {
+            keepalive: true,
+            dedupeKey: 'wa_' + p.id + '_' + Math.floor(Date.now() / 3000),
+            metadata: { context: 'product_order_btn_custom', theme: theme, age: childAge }
+        });
+
         const msg = `Hi HoneyBee Learning! 🐝\nI would like to order a Personalised Book:\n• Book: ${p.title} (₹${p.price})\n• Child's Name: ${childName}\n• Age: ${childAge}\n• Theme: ${theme}\n📸 I will send my child's photo here on WhatsApp!\n\n(Noted: 1st design review included, ₹50 per customization after 1st review).`;
         window.open(`https://wa.me/918883624873?text=${encodeURIComponent(msg)}`, '_blank');
         return;
     }
 
     // 3. Standard Books & Learning Charts
+    trackProductEvent('whatsapp_order_clicked', p, {
+        keepalive: true,
+        dedupeKey: 'wa_' + p.id + '_' + Math.floor(Date.now() / 3000),
+        metadata: { context: 'product_order_btn_standard' }
+    });
     const msg = `Hi HoneyBee Learning! 🐝\nI want to order:\n• Product: ${p.title} (₹${p.price})\n\nPlease share availability & payment details!`;
     window.open(`https://wa.me/918883624873?text=${encodeURIComponent(msg)}`, '_blank');
 }
@@ -704,6 +780,23 @@ function submitCustomOrder() {
         `(Customization Policy: 1st review included, ₹50 per customization after 1st review).`;
 
     // Open WhatsApp
+    if (window.HBLTracker) {
+        window.HBLTracker.track('personalisation_completed', {
+            productId: p ? String(p.id) : 'custom-enquiry',
+            productName: p ? p.title : (selectedProductType || theme),
+            productCategory: getCanonicalProductCategory(p),
+            dedupeKey: 'pc_custom_' + (p ? p.id : 'form'),
+            metadata: { theme: theme, age: age, quantity: qty, budget: budget }
+        });
+        window.HBLTracker.track('whatsapp_order_clicked', {
+            productId: p ? String(p.id) : 'custom-enquiry',
+            productName: p ? p.title : (selectedProductType || theme),
+            productCategory: getCanonicalProductCategory(p),
+            keepalive: true,
+            dedupeKey: 'wa_custom_' + Math.floor(Date.now() / 3000),
+            metadata: { context: 'custom_bulk_form', quantity: qty, budget: budget }
+        });
+    }
     window.open(`https://wa.me/918883624873?text=${encodeURIComponent(msg)}`, '_blank');
 
     // Async post to FormSubmit

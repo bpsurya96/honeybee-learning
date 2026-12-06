@@ -55,7 +55,28 @@
     <div class="hb-footer-bottom">
       <div class="hb-footer-copy-text">
         © 2026 HoneyBee Learning · Handcrafted in Chennai · Made with ❤️ for Curious Little Minds
+        <span class="hb-footer-sep">·</span>
+        <button type="button" id="hblPrivacyToggleBtn" onclick="toggleHblPrivacy()" style="background:none;border:none;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;opacity:0.85;padding:0;">
+          Analytics Privacy
+        </button>
       </div>
     </div>
   </div>
 </footer>
+<script is:inline>
+  function updateHblPrivacyLabel() {
+    var btn = document.getElementById('hblPrivacyToggleBtn');
+    if (!btn || !window.HBLTracker) return;
+    btn.textContent = window.HBLTracker.isOptedOut() ? 'Analytics: Disabled (Enable)' : 'Analytics Privacy (Opt Out)';
+  }
+  function toggleHblPrivacy() {
+    if (!window.HBLTracker) return;
+    var currentlyOff = window.HBLTracker.isOptedOut();
+    window.HBLTracker.setOptOut(!currentlyOff);
+    updateHblPrivacyLabel();
+    alert(!currentlyOff
+      ? 'Non-essential analytics tracking has been disabled on this browser.'
+      : 'Analytics tracking has been re-enabled.');
+  }
+  document.addEventListener('DOMContentLoaded', updateHblPrivacyLabel);
+</script>

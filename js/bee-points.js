@@ -45,13 +45,14 @@
 
    ═══════════════════════════════════════════════════════════ */
 
-// ─── SUPABASE CONFIG ── Replace with your real values ──────
-const SUPABASE_URL = 'https://hoxeqhzremcmgwcdatdf.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhveGVxaHpyZW1jbWd3Y2RhdGRmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5Njc2OTAsImV4cCI6MjA5MDU0MzY5MH0.8gEX7jmH8JuJJ5KyzJ6dzcDp2gFj0EsmJh4HP-Je6pE';
+// ─── SUPABASE CONFIG ── Uses shared HBL_CONFIG with safe fallback ──────
+const _hblCfg = (typeof window !== 'undefined' && window.HBL_CONFIG) ? window.HBL_CONFIG : {};
+const SUPABASE_URL = _hblCfg.SUPABASE_URL || 'https://hoxeqhzremcmgwcdatdf.supabase.co';
+const SUPABASE_ANON_KEY = _hblCfg.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhveGVxaHpyZW1jbWd3Y2RhdGRmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5Njc2OTAsImV4cCI6MjA5MDU0MzY5MH0.8gEX7jmH8JuJJ5KyzJ6dzcDp2gFj0EsmJh4HP-Je6pE';
 
 // ──────────────────────────────────────────────────────────
 // Admin email (must match the Supabase Auth user you created)
-const ADMIN_EMAIL = 'bpsurya96@gmail.com';
+const ADMIN_EMAIL = _hblCfg.ADMIN_EMAIL || 'bpsurya96@gmail.com';
 
 // Detect demo mode
 const IS_DEMO_MODE = SUPABASE_URL === 'YOUR_SUPABASE_URL_HERE';
@@ -128,13 +129,24 @@ async function loadLeaderboard() {
       await delay(400);
       top5 = [...demoData].sort((a, b) => b.points - a.points).slice(0, 5);
     } else {
-      const { data, error } = await supabaseClient
-        .from('bee_points_customers')
-        .select('name, points, total_orders')
-        .order('points', { ascending: false })
-        .limit(5);
-      if (error) throw error;
-      top5 = data || [];
+      // Prefer privacy-safe RPC if migration is installed; fall back to direct select
+      let rpcRes = await supabaseClient.rpc('get_bee_points_leaderboard');
+      if (!rpcRes.error && Array.isArray(rpcRes.data)) {
+        top5 = rpcRes.data.map(r => ({
+          name: r.masked_name,
+          points: r.points,
+          total_orders: r.total_orders,
+          isMasked: true
+        }));
+      } else {
+        const { data, error } = await supabaseClient
+          .from('bee_points_customers')
+          .select('name, points, total_orders')
+          .order('points', { ascending: false })
+          .limit(5);
+        if (error) throw error;
+        top5 = data || [];
+      }
     }
 
     if (top5.length === 0) {
@@ -150,7 +162,7 @@ async function loadLeaderboard() {
       <div class="bp-leader-row" style="animation-delay:${i * 0.1}s">
         <span class="bp-leader-medal">${medals[i]}</span>
         <div class="bp-leader-info">
-          <div class="bp-leader-name">${maskName(c.name)}</div>
+          <div class="bp-leader-name">${c.isMasked ? escapeHtml(c.name) : maskName(c.name)}</div>
           <div class="bp-leader-orders">${c.total_orders || 0} orders</div>
         </div>
         <div class="bp-leader-pts" style="color:${colors[i]}">${Number(c.points).toLocaleString('en-IN')} <span style="font-size:0.75rem;opacity:0.7;">pts</span></div>
@@ -216,13 +228,26 @@ async function lookupPoints(e) {
       await delay(700);
       customer = demoData.find(c => c.mobile === mobile) || null;
     } else {
-      const { data, error } = await supabaseClient
-        .from('bee_points_customers')
-        .select('*')
-        .eq('mobile', mobile)
-        .single();
-      if (error && error.code !== 'PGRST116') throw error;
-      customer = data || null;
+      let rpcRes = await supabaseClient.rpc('lookup_bee_points', { p_mobile: mobile });
+      if (!rpcRes.error && Array.isArray(rpcRes.data)) {
+        customer = rpcRes.data[0] || null;
+      } else {
+        const { data, error } = await supabaseClient
+          .from('bee_points_customers')
+          .select('*')
+          .eq('mobile', mobile)
+          .single();
+        if (error && error.code !== 'PGRST116') throw error;
+        customer = data || null;
+      }
+    }
+
+    if (window.HBLTracker) {
+      window.HBLTracker.track('bee_points_lookup_performed', {
+        productCategory: 'Bee Points',
+        dedupeKey: 'bpl_' + Math.floor(Date.now() / 2000),
+        metadata: { found: Boolean(customer) }
+      });
     }
 
     if (!customer) {

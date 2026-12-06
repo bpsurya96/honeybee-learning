@@ -1108,6 +1108,14 @@ const extraStylesheets: string[] = [];
     function openOrderModal(name, price, hasCandy) {
       currentCombo = name;
       currentPrice = price;
+      if (window.HBLTracker) {
+        window.HBLTracker.track('personalisation_started', {
+          productName: name,
+          productCategory: 'Return Gifts',
+          dedupeKey: 'ps_rg_' + name,
+          metadata: { price: price }
+        });
+      }
       document.getElementById('modalCombo').textContent = name;
       document.getElementById('modalComboLabel').textContent = name;
       document.getElementById('modalPrice').innerHTML = (price || '').replace('₹', '&#8377;');
@@ -1193,7 +1201,22 @@ const extraStylesheets: string[] = [];
 ${notes ? '\n*Notes:* ' + notes : ''}`;
 
       const waUrl = `https://wa.me/918883624873?text=${encodeURIComponent(waText)}`;
-      document.getElementById('waProceedBtn').href = waUrl;
+      const waProceedBtn = document.getElementById('waProceedBtn');
+      if (waProceedBtn) {
+        waProceedBtn.href = waUrl;
+        waProceedBtn.setAttribute('data-track-product-name', currentCombo);
+        waProceedBtn.setAttribute('data-track-product-category', 'Return Gifts');
+        waProceedBtn.setAttribute('data-track-context', 'return_gift_modal_wa');
+      }
+
+      if (window.HBLTracker) {
+        window.HBLTracker.track('personalisation_completed', {
+          productName: currentCombo,
+          productCategory: 'Return Gifts',
+          dedupeKey: 'pc_rg_' + currentCombo,
+          metadata: { quantity: qty, price: currentPrice }
+        });
+      }
 
       const payload = {
         _subject: 'New Return Gift Enquiry — HoneyBee Learning',

@@ -544,7 +544,16 @@ const ageGuides = [
               <div style="font-size: 0.76rem; color: #e74c3c; font-weight: 800; margin-bottom: 4px;">Worth ₹{k.mrp}+</div>
               <div class="scard-title">{k.title}</div>
               <div class="scard-desc">{k.desc}</div>
-              <a href={k.link} target="_blank" rel="noopener" class="scard-btn scard-btn--wa">Order on WhatsApp 💬</a>
+              <a
+                href={k.link}
+                target="_blank"
+                rel="noopener"
+                class="scard-btn scard-btn--wa"
+                data-track-product-id={k.id}
+                data-track-product-name={k.title}
+                data-track-product-category="Ocean Learning Kits"
+                data-track-context="home_ocean_showcase"
+              >Order on WhatsApp 💬</a>
             </div>
           </div>
         ))}

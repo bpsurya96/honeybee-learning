@@ -23,6 +23,7 @@ const normalizedActivity = productsActivity.map((p: any) => ({
   price: Number(p.price) || 349,
   mrp: Number(p.mrp) || 499,
   category: "customized",
+  canonicalCategory: p.title && p.title.toLowerCase().includes("ocean") ? "Ocean Learning Kits" : "Activity Books",
   categoryLabel: "Customized",
   categoryIcon: "\u2702\uFE0F",
   badge: "Personalised",
@@ -43,6 +44,7 @@ const normalizedReusable = productsReusable.map((p: any) => ({
   price: Number(p.price) || 399,
   mrp: Number(p.mrp) || 549,
   category: "customized",
+  canonicalCategory: "Reusable Books",
   categoryLabel: "Customized",
   categoryIcon: "\u267B\uFE0F",
   badge: "Reusable Wipe & Clean",
@@ -64,6 +66,7 @@ const normalizedOther = productsOther.map((p: any) => ({
   price: Number(p.price) || 250,
   mrp: Number(p.mrp) || (Number(p.price) < 100 ? 70 : 450),
   category: "standard",
+  canonicalCategory: "Other Learning",
   categoryLabel: "Standard",
   categoryIcon: "\U0001F4DA",
   badge: "Standard Learning",
@@ -85,6 +88,7 @@ const normalizedStories = productsStories.map((p: any) => ({
   price: Number(p.price) || 75,
   mrp: Number(p.mrp) || 120,
   category: "divine-stories",
+  canonicalCategory: "Story Books",
   categoryLabel: "Divine Stories",
   categoryIcon: p.godEmoji || "\u2728",
   badge: `${p.godEmoji || "\u2728"} Divine Tales`,
@@ -107,6 +111,7 @@ const normalizedReturnGifts = returnGifts.map((g: any) => ({
   mrp: Number(g.price) ? Number(g.price) + 20 : 59,
   mrpLabel: g.mrpLabel || `Under Rs.${(Number(g.price) || 39) + 20}`,
   category: "return-gifts",
+  canonicalCategory: "Return Gifts",
   categoryLabel: "Return Gifts",
   categoryIcon: g.emoji || "\U0001F381",
   badge: `\U0001F381 ${g.mrpLabel || "Return Gift"}`,
@@ -359,6 +364,10 @@ const returnGiftsCount = normalizedReturnGifts.length;
                     target="_blank"
                     rel="noopener noreferrer"
                     class="btn-whatsapp"
+                    data-track-product-id={p.id}
+                    data-track-product-name={p.title}
+                    data-track-product-category={p.canonicalCategory}
+                    data-track-context="products_catalog_wa"
                     aria-label={`Order ${p.title} via WhatsApp`}
                     title="Instant WhatsApp Order"
                   >
@@ -1299,6 +1308,14 @@ const returnGiftsCount = normalizedReturnGifts.length;
     function openOrderModal(name, price, hasCandy) {
       currentCombo = name;
       currentPrice = price;
+      if (window.HBLTracker) {
+        window.HBLTracker.track('personalisation_started', {
+          productName: name,
+          productCategory: 'Return Gifts',
+          dedupeKey: 'ps_rg_' + name,
+          metadata: { price: price }
+        });
+      }
       document.getElementById('modalCombo').textContent = name;
       document.getElementById('modalComboLabel').textContent = name;
       document.getElementById('modalPrice').innerHTML = (price || '').replace('₹', '&#8377;');
@@ -1384,7 +1401,22 @@ const returnGiftsCount = normalizedReturnGifts.length;
 ${notes ? '\n*Notes:* ' + notes : ''}`;
 
       const waUrl = `https://wa.me/918883624873?text=${encodeURIComponent(waText)}`;
-      document.getElementById('waProceedBtn').href = waUrl;
+      const waProceedBtn = document.getElementById('waProceedBtn');
+      if (waProceedBtn) {
+        waProceedBtn.href = waUrl;
+        waProceedBtn.setAttribute('data-track-product-name', currentCombo);
+        waProceedBtn.setAttribute('data-track-product-category', 'Return Gifts');
+        waProceedBtn.setAttribute('data-track-context', 'products_rg_modal_wa');
+      }
+
+      if (window.HBLTracker) {
+        window.HBLTracker.track('personalisation_completed', {
+          productName: currentCombo,
+          productCategory: 'Return Gifts',
+          dedupeKey: 'pc_rg_' + currentCombo,
+          metadata: { quantity: qty, price: currentPrice }
+        });
+      }
 
       const payload = {
         _subject: 'New Return Gift Enquiry — HoneyBee Learning',
@@ -1644,6 +1676,12 @@ ${notes ? '\n*Notes:* ' + notes : ''}`;
       if (categorySelect) {
         categorySelect.addEventListener('change', (e) => {
           state.category = e.target.value;
+          if (window.HBLTracker && state.category !== 'all') {
+            window.HBLTracker.track('product_category_viewed', {
+              productCategory: state.category,
+              dedupeKey: 'cat_filter_' + state.category
+            });
+          }
           applyFilters();
         });
       }
