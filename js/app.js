@@ -755,6 +755,13 @@ function switchHomeReview(type, btn) {
 function switchStreamCategory(category, btn) {
     currentMainStream = category;
     currentProductPage = 1;
+    if (window.HBLTracker) {
+        var catMap = { custom: 'Activity Books', standard: 'Other Learning', gifts: 'Return Gifts' };
+        window.HBLTracker.track('product_category_viewed', {
+            productCategory: catMap[category] || category,
+            dedupeKey: 'cat_' + (catMap[category] || category)
+        });
+    }
 
     // Update stream tabs
     document.querySelectorAll('.stream-tab').forEach(t => t.classList.remove('active'));
@@ -884,6 +891,14 @@ function closeDetailOnBg(e) { if (e.target === document.getElementById('dmodalOv
 // ─── ORDER MODAL ───
 function openOrderModal(name, price, hasCandy) {
     currentCombo = name; currentPrice = price;
+    if (window.HBLTracker) {
+        window.HBLTracker.track('personalisation_started', {
+            productName: name,
+            productCategory: 'Return Gifts',
+            dedupeKey: 'ps_rg_' + name,
+            metadata: { price: price }
+        });
+    }
     const mc = document.getElementById('modalCombo');
     if (mc) mc.textContent = name;
     const mcl = document.getElementById('modalComboLabel');
@@ -956,7 +971,21 @@ ${notes ? '\n*Notes:* ' + notes : ''}`;
 
     const waUrl = `https://wa.me/918883624873?text=${encodeURIComponent(waText)}`;
     const waBtn = document.getElementById('waProceedBtn');
-    if (waBtn) waBtn.href = waUrl;
+    if (waBtn) {
+        waBtn.href = waUrl;
+        waBtn.setAttribute('data-track-product-name', currentCombo);
+        waBtn.setAttribute('data-track-product-category', 'Return Gifts');
+        waBtn.setAttribute('data-track-context', 'return_gift_modal_wa');
+    }
+
+    if (window.HBLTracker) {
+        window.HBLTracker.track('personalisation_completed', {
+            productName: currentCombo,
+            productCategory: 'Return Gifts',
+            dedupeKey: 'pc_rg_' + currentCombo,
+            metadata: { quantity: qty, price: currentPrice }
+        });
+    }
 
     const payload = {
         _subject: "New Enquiry - HoneyBee Learning",

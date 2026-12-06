@@ -1247,12 +1247,57 @@ const extraStylesheets = ['css/pages.css'];
       const waBtn = document.getElementById('waForwardBtn');
       if (waBtn) waBtn.href = waUrl;
 
-      try {
-        await fetch('https://formsubmit.co/ajax/honeybeelearning.co@gmail.com', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify(payload),
+      // Compute average star rating from survey answers
+      const ratingVals = Object.values(ratingScores).map(Number).filter(n => n >= 1 && n <= 5);
+      const overallRating = ratingVals.length
+        ? Number((ratingVals.reduce((a, b) => a + b, 0) / ratingVals.length).toFixed(2))
+        : 5;
+
+      // Persist structured review into Supabase customer_reviews (pending moderation)
+      const cfg = window.HBL_CONFIG || {};
+      const sbReviewPromise = (cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY)
+        ? fetch(`${cfg.SUPABASE_URL}/rest/v1/customer_reviews`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'apikey': cfg.SUPABASE_ANON_KEY,
+              'Authorization': `Bearer ${cfg.SUPABASE_ANON_KEY}`,
+              'Prefer': 'return=minimal'
+            },
+            body: JSON.stringify({
+              name,
+              location: loc,
+              phone: phone || null,
+              child_info: child || null,
+              category: selectedCategory,
+              overall_rating: overallRating,
+              ratings_json: ratingScores,
+              choices_json: singleChoices,
+              open_feedback: catOpenAnswer || null,
+              parent_quote: parentQuote,
+              media_link: mediaLink || null,
+              status: 'pending'
+            })
+          }).catch(() => null)
+        : Promise.resolve(null);
+
+      if (window.HBLTracker) {
+        window.HBLTracker.track('review_submitted', {
+          productCategory: selectedCategory,
+          dedupeKey: 'review_submitted_' + Date.now(),
+          metadata: { overall_rating: overallRating, category: selectedCategory }
         });
+      }
+
+      try {
+        await Promise.allSettled([
+          sbReviewPromise,
+          fetch('https://formsubmit.co/ajax/honeybeelearning.co@gmail.com', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(payload),
+          })
+        ]);
 
         // Show Success
         document.getElementById('step4').classList.remove('active');

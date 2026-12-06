@@ -1310,6 +1310,13 @@ const extraStylesheets = ['css/divine-stories.css'];
       document.querySelectorAll('.story-god-pill').forEach(function (p) { p.classList.remove('active'); });
       btn.classList.add('active');
       currentStory = parseInt(btn.dataset.god) || 0;
+      if (window.HBLTracker) {
+        window.HBLTracker.track('personalisation_started', {
+          productCategory: 'Story Books',
+          productName: (STORIES[currentStory] && STORIES[currentStory].godName) || 'Divine Story',
+          dedupeKey: 'ps_divine_story'
+        });
+      }
       currentPanel = 0;
       clearInterval(autoPlayTimer); autoPlayTimer = null;
       var ab = document.getElementById('storyAutoBtn'); if (ab) ab.textContent = '\u25B6\uFE0F Auto Play';
@@ -1332,6 +1339,12 @@ const extraStylesheets = ['css/divine-stories.css'];
     var snInp = document.getElementById('storyNameInput');
     if (snInp) {
       snInp.addEventListener('input', function () {
+        if (window.HBLTracker) {
+          window.HBLTracker.track('personalisation_started', {
+            productCategory: 'Story Books',
+            dedupeKey: 'ps_divine_story'
+          });
+        }
         childName = this.value;
         document.getElementById('stageChildName').textContent = childName.trim() || 'Your Child';
         renderPanel();
