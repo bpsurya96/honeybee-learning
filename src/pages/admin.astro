@@ -246,8 +246,8 @@ const extraStylesheets = ['css/admin-dashboard.css'];
             <div class="hbl-card">
               <div class="hbl-card-head">
                 <div>
-                  <h2 class="hbl-card-title">Approximate Region</h2>
-                  <div class="hbl-card-sub">Derived from privacy-safe timezone/locale only</div>
+                  <h2 class="hbl-card-title">Timezone / Region Estimate</h2>
+                  <div class="hbl-card-sub">Estimated from browser timezone only — not GPS or IP geolocation</div>
                 </div>
               </div>
               <div id="visitsRegionChart" class="hbl-bar-list"></div>
@@ -300,7 +300,7 @@ const extraStylesheets = ['css/admin-dashboard.css'];
                     <th>Duration</th>
                     <th>Source / Campaign</th>
                     <th>Device / OS</th>
-                    <th>Approx. Region</th>
+                    <th>Timezone (Region Est.)</th>
                   </tr>
                 </thead>
                 <tbody id="visitsTableBody"></tbody>
@@ -631,14 +631,20 @@ const extraStylesheets = ['css/admin-dashboard.css'];
               <div class="hbl-card-head">
                 <div>
                   <h2 class="hbl-card-title">Points &amp; Redemption History</h2>
-                  <div class="hbl-card-sub">Filtered by global date range</div>
+                  <div class="hbl-card-sub">Server-paginated ledger filtered by global date range</div>
                 </div>
-                <select id="bpTxTypeFilter" class="hbl-select">
-                  <option value="all">All Types</option>
-                  <option value="earn">Earned</option>
-                  <option value="redeem">Redeemed</option>
-                  <option value="adjust">Adjusted</option>
-                </select>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <input type="text" id="bpTxSearch" class="hbl-search-input" style="min-width:160px;padding:6px 10px;" placeholder="Search customer/ref/notes...">
+                  <select id="bpTxTypeFilter" class="hbl-select">
+                    <option value="all">All Types</option>
+                    <option value="earn">Earned</option>
+                    <option value="redeem">Redeemed</option>
+                    <option value="adjust">Adjusted</option>
+                    <option value="refund">Refund</option>
+                    <option value="reversal">Reversal</option>
+                    <option value="expired">Expired</option>
+                  </select>
+                </div>
               </div>
               <div class="hbl-table-wrap">
                 <table class="hbl-table">
@@ -910,6 +916,9 @@ const extraStylesheets = ['css/admin-dashboard.css'];
             <option value="earn">Confirmed Order + Earn Bee Points</option>
             <option value="redeem">Redeem Bee Points</option>
             <option value="adjust">Manual Points Adjustment</option>
+            <option value="refund">Order Refund (Deduct Points &amp; Order)</option>
+            <option value="reversal">Points Reversal</option>
+            <option value="expired">Points Expired</option>
           </select>
         </div>
       </div>

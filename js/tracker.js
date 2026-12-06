@@ -321,7 +321,7 @@
   }
 
   function postRpc(rpcName, payload, useKeepAlive) {
-    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return Promise.resolve(false);
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return Promise.resolve({ ok: false, retryable: false });
     var url = SUPABASE_URL + '/rest/v1/rpc/' + rpcName;
     var headers = {
       'Content-Type': 'application/json',
@@ -334,9 +334,9 @@
       body: JSON.stringify(payload),
       keepalive: Boolean(useKeepAlive)
     }).then(function (res) {
-      return res.ok;
+      return { ok: res.ok, retryable: res.status >= 500 || res.status === 429 };
     }).catch(function () {
-      return false;
+      return { ok: false, retryable: true };
     });
   }
 
@@ -354,8 +354,8 @@
     });
 
     q.forEach(function (item) {
-      postRpc('record_analytics_event', item, false).then(function (ok) {
-        if (!ok) enqueuePayload(item);
+      postRpc('record_analytics_event', item, false).then(function (result) {
+        if (!result.ok && result.retryable) enqueuePayload(item);
       });
     });
   }
@@ -451,8 +451,8 @@
 
       forwardToThirdParty(eventName, opts);
 
-      postRpc('record_analytics_event', payload, Boolean(opts.keepalive)).then(function (ok) {
-        if (!ok) enqueuePayload(payload);
+      postRpc('record_analytics_event', payload, Boolean(opts.keepalive)).then(function (result) {
+        if (!result.ok && result.retryable) enqueuePayload(payload);
       });
     } catch (_) {
       // Never impact the customer-facing site

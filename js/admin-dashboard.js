@@ -47,8 +47,8 @@
     staticReviews: { text: [], photos: [], videos: [], instagram: [] },
     dynamicReviews: [],
     customers: [],
-    transactions: [],
     orders: [],
+    bpSummary: null,
     overview: null,
     dailySeries: [],
     productStats: [],
@@ -56,7 +56,7 @@
     sessionsPage: { total: 0, rows: [], page: 0, limit: 25 },
     eventsPage: { total: 0, rows: [], page: 0, limit: 30 },
     bpPage: 0,
-    bpTxPage: 0,
+    bpTxState: { total: 0, rows: [], page: 0, limit: 15 },
     productsPage: 0,
     customersPage: 0,
     reviewsPage: 0,
@@ -374,15 +374,16 @@
     await Promise.all([
       loadBeePointsData(),
       loadAnalyticsMetrics(bounds),
-      loadDailySeries(bounds),
-      loadProductAnalytics(bounds),
-      loadMarketingStats(bounds),
       loadDynamicReviews()
     ]);
 
     await Promise.all([
+      loadDailySeries(bounds),
+      loadProductAnalytics(bounds),
+      loadMarketingStats(bounds),
       loadSessionsPage(bounds),
-      loadActivityPage(bounds)
+      loadActivityPage(bounds),
+      loadBpTransactionsPage(bounds)
     ]);
 
     renderAllViews();
@@ -408,17 +409,13 @@
         state.customers = custRes.data || [];
       }
 
-      var txRes = await supabaseClient
-        .from('bee_points_transactions')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(300);
-      if (txRes.error && isMissingRelationErr(txRes.error)) {
+      var sumRes = await supabaseClient.rpc('get_bee_points_summary');
+      if (sumRes.error && isMissingRelationErr(sumRes.error)) {
         state.schemaReady.transactions = false;
-        state.transactions = [];
+        state.bpSummary = null;
       } else {
-        state.schemaReady.transactions = !txRes.error;
-        state.transactions = txRes.data || [];
+        state.schemaReady.transactions = !sumRes.error;
+        state.bpSummary = (!sumRes.error && sumRes.data) ? sumRes.data : null;
       }
 
       var ordRes = await supabaseClient
@@ -457,11 +454,44 @@
 
   async function loadDailySeries(bounds) {
     if (!supabaseClient || !state.schemaReady.analytics) { state.dailySeries = []; return; }
+    var tz = 'Asia/Kolkata';
+    try {
+      tz = (Intl && Intl.DateTimeFormat().resolvedOptions().timeZone) || 'Asia/Kolkata';
+    } catch (_e) {}
     var res = await supabaseClient.rpc('get_admin_daily_series', {
       p_start: bounds.startIso,
-      p_end: bounds.endIso
+      p_end: bounds.endIso,
+      p_tz: tz
     });
     state.dailySeries = (!res.error && Array.isArray(res.data)) ? res.data : [];
+  }
+
+  async function loadBpTransactionsPage(bounds) {
+    if (!supabaseClient || !state.schemaReady.transactions) {
+      state.bpTxState.rows = [];
+      state.bpTxState.total = 0;
+      renderBpTransactionsTable();
+      return;
+    }
+    var b = bounds || getDateBounds();
+    var typeFilter = (document.getElementById('bpTxTypeFilter') || {}).value || 'all';
+    var search = ((document.getElementById('bpTxSearch') || {}).value || '').trim();
+    var res = await supabaseClient.rpc('get_bee_points_transactions_page', {
+      p_start: b.startIso,
+      p_end: b.endIso,
+      p_tx_type: typeFilter,
+      p_search: search,
+      p_limit: state.bpTxState.limit,
+      p_offset: state.bpTxState.page * state.bpTxState.limit
+    });
+    if (!res.error && res.data) {
+      state.bpTxState.total = Number(res.data.total || 0);
+      state.bpTxState.rows = res.data.rows || [];
+    } else {
+      state.bpTxState.total = 0;
+      state.bpTxState.rows = [];
+    }
+    renderBpTransactionsTable();
   }
 
   async function loadProductAnalytics(bounds) {
@@ -890,7 +920,7 @@
         (utm ? '<div style="font-size:0.73rem;color:var(--hbl-blue);">utm: ' + escapeHtml(utm) + '</div>' : '') +
         '</td>' +
         '<td>' + escapeHtml(s.device_type) + '<div style="font-size:0.73rem;color:var(--hbl-muted);">' + escapeHtml((s.browser || '') + ' · ' + (s.os || '')) + '</div></td>' +
-        '<td>' + escapeHtml(s.region_hint || s.timezone || 'Unknown') + '</td>' +
+        '<td>' + escapeHtml(s.timezone || 'Unknown') + (s.region_hint && s.region_hint !== s.timezone ? '<div style="font-size:0.72rem;color:var(--hbl-muted);">Est: ' + escapeHtml(s.region_hint) + '</div>' : '') + '</td>' +
         '</tr>';
     }).join('');
 
@@ -1170,13 +1200,6 @@
       }
     });
 
-    (state.transactions || []).forEach(function (tx) {
-      var cust = (state.customers || []).find(function (c) { return c.id === tx.customer_id; });
-      if (cust && map[cust.mobile || cust.id]) {
-        map[cust.mobile || cust.id].transactions.push(tx);
-      }
-    });
-
     (state.dynamicReviews || []).forEach(function (r) {
       var key = r.phone || ('rev:' + r.name.toLowerCase());
       if (r.phone && map[r.phone]) {
@@ -1233,27 +1256,26 @@
     });
   }
 
-  function openCustomerProfile(key) {
-    var cust = getUnifiedCustomers().find(function (c) {
-      return String(c.mobile || c.id) === String(key);
-    });
-    if (!cust) return;
-    document.getElementById('profileModalTitle').textContent = cust.name + ' — Customer Profile';
-    var body = document.getElementById('profileModalBody');
+  function renderProfileModalContent(cust, orders, txs, isLoading) {
+    var ordersHtml = isLoading
+      ? '<li style="color:var(--hbl-muted);">Loading customer orders…</li>'
+      : (orders && orders.length
+          ? orders.map(function (o) {
+              return '<li><strong>' + escapeHtml(o.order_ref) + '</strong> — ' + escapeHtml(o.product_name || 'Custom Order') +
+                ' · ' + formatCurrency(o.order_amount) + ' (' + escapeHtml(formatDateShort(o.ordered_at)) + ')</li>';
+            }).join('')
+          : '<li style="color:var(--hbl-muted);">No itemized orders in Order Ledger yet (Summary shows ' + cust.ordersCount + ' orders, ' + formatCurrency(cust.totalSpent) + ').</li>');
 
-    var ordersHtml = cust.orders.length
-      ? cust.orders.map(function (o) {
-          return '<li><strong>' + escapeHtml(o.order_ref) + '</strong> — ' + escapeHtml(o.product_name || 'Custom Order') +
-            ' · ' + formatCurrency(o.order_amount) + ' (' + escapeHtml(formatDateShort(o.ordered_at)) + ')</li>';
-        }).join('')
-      : '<li style="color:var(--hbl-muted);">No itemized orders in Order Ledger yet (Summary shows ' + cust.ordersCount + ' orders, ' + formatCurrency(cust.totalSpent) + ').</li>';
-
-    var txHtml = cust.transactions.length
-      ? cust.transactions.slice(0, 10).map(function (t) {
-          return '<li><span class="hbl-pill ' + (t.tx_type === 'redeem' ? 'red' : 'green') + '">' + escapeHtml(t.tx_type) + '</span> ' +
-            (t.points_delta > 0 ? '+' : '') + t.points_delta + ' pts — ' + escapeHtml(t.notes || formatDateShort(t.created_at)) + '</li>';
-        }).join('')
-      : '<li style="color:var(--hbl-muted);">No points transaction history recorded yet.</li>';
+    var txHtml = isLoading
+      ? '<li style="color:var(--hbl-muted);">Loading Bee Points ledger…</li>'
+      : (txs && txs.length
+          ? txs.map(function (t) {
+              var badgeCls = t.tx_type === 'redeem' || t.tx_type === 'refund' || t.tx_type === 'reversal' ? 'red' : (t.tx_type === 'expired' ? 'amber' : (t.tx_type === 'earn' ? 'green' : 'blue'));
+              return '<li><span class="hbl-pill ' + badgeCls + '">' + escapeHtml(t.tx_type) + '</span> ' +
+                (t.points_delta > 0 ? '+' : '') + formatNum(t.points_delta) + ' pts — ' + escapeHtml(t.notes || t.order_ref || formatDateShort(t.created_at)) +
+                ' <span style="color:var(--hbl-muted);font-size:0.78rem;">(' + escapeHtml(formatDateShort(t.created_at)) + ')</span></li>';
+            }).join('')
+          : '<li style="color:var(--hbl-muted);">No points transaction history recorded yet.</li>');
 
     var revHtml = cust.reviews.length
       ? cust.reviews.map(function (r) {
@@ -1261,18 +1283,46 @@
         }).join('')
       : '<li style="color:var(--hbl-muted);">No reviews matched to this customer.</li>';
 
-    body.innerHTML =
-      '<div class="hbl-kpi-grid" style="margin-bottom:16px;">' +
+    return '<div class="hbl-kpi-grid" style="margin-bottom:16px;">' +
       '<div class="hbl-kpi-card"><div class="hbl-kpi-label">Mobile</div><div class="hbl-kpi-value" style="font-size:1.15rem;">' + escapeHtml(cust.mobile || '—') + '</div></div>' +
       '<div class="hbl-kpi-card"><div class="hbl-kpi-label">Bee Points</div><div class="hbl-kpi-value" style="font-size:1.35rem;">' + formatNum(cust.points) + ' 🐝</div></div>' +
       '<div class="hbl-kpi-card"><div class="hbl-kpi-label">Orders / Spent</div><div class="hbl-kpi-value" style="font-size:1.15rem;">' + cust.ordersCount + ' · ' + formatCurrency(cust.totalSpent) + '</div></div>' +
       '</div>' +
       (cust.notes ? '<p style="font-size:0.86rem;"><strong>Notes:</strong> ' + escapeHtml(cust.notes) + '</p>' : '') +
+      '<p style="font-size:0.78rem;color:var(--hbl-muted);background:#fff9eb;border:1px solid #f0e3bf;padding:8px 10px;border-radius:8px;margin-bottom:12px;">' +
+      '🔒 Privacy notice: Anonymous browsing sessions are intentionally not linked to Bee Points customer profiles so unauthenticated public lookups cannot merge unrelated visitors.</p>' +
       '<h3 style="margin:14px 0 6px;font-size:0.95rem;">Confirmed Orders</h3><ul style="padding-left:18px;font-size:0.85rem;line-height:1.7;">' + ordersHtml + '</ul>' +
       '<h3 style="margin:14px 0 6px;font-size:0.95rem;">Bee Points Ledger</h3><ul style="padding-left:18px;font-size:0.85rem;line-height:1.7;">' + txHtml + '</ul>' +
       '<h3 style="margin:14px 0 6px;font-size:0.95rem;">Reviews</h3><ul style="padding-left:18px;font-size:0.85rem;line-height:1.7;">' + revHtml + '</ul>';
+  }
 
+  async function openCustomerProfile(key) {
+    var cust = getUnifiedCustomers().find(function (c) {
+      return String(c.mobile || c.id) === String(key);
+    });
+    if (!cust) return;
+    document.getElementById('profileModalTitle').textContent = cust.name + ' — Customer Profile';
+    var body = document.getElementById('profileModalBody');
+    var isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(cust.id || ''));
+
+    body.innerHTML = renderProfileModalContent(cust, cust.orders, [], isUuid && Boolean(supabaseClient));
     openModal('profileModal');
+
+    if (isUuid && supabaseClient) {
+      try {
+        var res = await supabaseClient.rpc('get_customer_profile_details', { p_customer_id: cust.id });
+        if (!res.error && res.data) {
+          body.innerHTML = renderProfileModalContent(
+            cust,
+            res.data.orders || cust.orders || [],
+            res.data.transactions || [],
+            false
+          );
+          return;
+        }
+      } catch (_e) {}
+      body.innerHTML = renderProfileModalContent(cust, cust.orders || [], [], false);
+    }
   }
 
   // 6. MARKETING ANALYTICS
@@ -1348,21 +1398,26 @@
   // 7. BEE POINTS & TRANSACTIONS
   function renderBeePoints() {
     var customers = state.customers || [];
-    var txs = state.transactions || [];
-    var totalOutstanding = customers.reduce(function (s, c) { return s + Number(c.points || 0); }, 0);
-    var totalIssued = txs.filter(function (t) { return t.tx_type === 'earn'; }).reduce(function (s, t) { return s + Number(t.points_delta || 0); }, 0);
-    var totalRedeemed = txs.filter(function (t) { return t.tx_type === 'redeem'; }).reduce(function (s, t) { return s + Math.abs(Number(t.points_delta || 0)); }, 0);
-    var totalOrdersCount = customers.reduce(function (s, c) { return s + Number(c.total_orders || 0); }, 0);
-    var avgPtsPerOrder = totalOrdersCount > 0 ? Math.round((totalIssued || totalOutstanding) / totalOrdersCount) : 0;
+    var sum = state.bpSummary;
+    var hasLedger = Boolean(state.schemaReady.transactions && sum);
+    var totalCustomers = hasLedger ? Number(sum.total_customers || 0) : customers.length;
+    var totalOutstanding = hasLedger
+      ? Number(sum.total_outstanding_points || 0)
+      : customers.reduce(function (s, c) { return s + Number(c.points || 0); }, 0);
+    var totalIssued = hasLedger ? Number(sum.total_points_issued || 0) : null;
+    var totalRedeemed = hasLedger ? Number(sum.total_points_redeemed || 0) : null;
+    var avgPtsPerOrder = (hasLedger && sum.avg_points_per_order !== null && sum.avg_points_per_order !== undefined)
+      ? Number(sum.avg_points_per_order)
+      : null;
 
     var grid = document.getElementById('beePointsKpiGrid');
     if (grid) {
       grid.innerHTML = [
-        { label: 'Registered Customers', val: formatNum(customers.length), icon: '👥' },
+        { label: 'Registered Customers', val: formatNum(totalCustomers), icon: '👥' },
         { label: 'Current Outstanding Points', val: formatNum(totalOutstanding) + ' 🐝', icon: '🍯' },
-        { label: 'Points Issued (Ledger)', val: state.schemaReady.transactions ? formatNum(totalIssued) : 'Unavailable', icon: '➕' },
-        { label: 'Points Redeemed (Ledger)', val: state.schemaReady.transactions ? formatNum(totalRedeemed) : 'Unavailable', icon: '🎁' },
-        { label: 'Avg Points / Order', val: formatNum(avgPtsPerOrder), icon: '📦' }
+        { label: 'Points Issued (All-Time)', val: hasLedger ? formatNum(totalIssued) : 'Unavailable', icon: '➕' },
+        { label: 'Points Redeemed (All-Time)', val: hasLedger ? formatNum(totalRedeemed) : 'Unavailable', icon: '🎁' },
+        { label: 'Avg Points / Ledger Order', val: avgPtsPerOrder !== null ? formatNum(avgPtsPerOrder) : 'Unavailable', icon: '📦' }
       ].map(function (k) {
         return '<div class="hbl-kpi-card"><div class="hbl-kpi-top"><span class="hbl-kpi-label">' + k.label + '</span><span class="hbl-kpi-icon">' + k.icon + '</span></div>' +
           '<div class="hbl-kpi-value ' + (k.val === 'Unavailable' ? 'unavailable' : '') + '">' + escapeHtml(k.val) + '</div></div>';
@@ -1444,41 +1499,28 @@
       return;
     }
 
-    var bounds = getDateBounds();
-    var startMs = new Date(bounds.startIso).getTime();
-    var endMs = new Date(bounds.endIso).getTime();
-    var typeFilter = (document.getElementById('bpTxTypeFilter') || {}).value || 'all';
+    var slice = state.bpTxState.rows || [];
     var custById = {};
     (state.customers || []).forEach(function (c) { custById[c.id] = c; });
 
-    var list = (state.transactions || []).filter(function (t) {
-      var ts = new Date(t.created_at).getTime();
-      var inRange = ts >= startMs && ts < endMs;
-      var mType = typeFilter === 'all' || t.tx_type === typeFilter;
-      return inRange && mType;
-    });
-
-    var limit = 10;
-    var maxPage = Math.max(0, Math.ceil(list.length / limit) - 1);
-    if (state.bpTxPage > maxPage) state.bpTxPage = maxPage;
-    var slice = list.slice(state.bpTxPage * limit, (state.bpTxPage + 1) * limit);
-
     tbody.innerHTML = slice.length ? slice.map(function (t) {
       var c = custById[t.customer_id];
-      var badgeCls = t.tx_type === 'redeem' ? 'red' : (t.tx_type === 'earn' ? 'green' : 'blue');
+      var badgeCls = (t.tx_type === 'redeem' || t.tx_type === 'refund' || t.tx_type === 'reversal')
+        ? 'red'
+        : (t.tx_type === 'expired' ? 'amber' : (t.tx_type === 'earn' ? 'green' : 'blue'));
       return '<tr>' +
         '<td>' + escapeHtml(formatDateShort(t.created_at)) + '</td>' +
-        '<td>' + escapeHtml(c ? c.name : 'Unknown') + '</td>' +
+        '<td>' + escapeHtml(t.customer_name || (c ? c.name : 'Unknown')) + '</td>' +
         '<td><span class="hbl-pill ' + badgeCls + '">' + escapeHtml(t.tx_type) + '</span></td>' +
         '<td><strong>' + (t.points_delta > 0 ? '+' : '') + formatNum(t.points_delta) + '</strong></td>' +
         '<td>' + (Number(t.order_amount) > 0 ? formatCurrency(t.order_amount) : '—') + '</td>' +
         '<td>' + escapeHtml(t.notes || t.order_ref || '—') + '</td>' +
         '</tr>';
-    }).join('') : '<tr><td colspan="6"><div class="hbl-empty">No transactions in selected date range.</div></td></tr>';
+    }).join('') : '<tr><td colspan="6"><div class="hbl-empty">No transactions match current filters.</div></td></tr>';
 
-    renderPagination(pag, list.length, state.bpTxPage, limit, function (next) {
-      state.bpTxPage = next;
-      renderBpTransactionsTable();
+    renderPagination(pag, state.bpTxState.total, state.bpTxState.page, state.bpTxState.limit, function (next) {
+      state.bpTxState.page = next;
+      loadBpTransactionsPage();
     });
   }
 
@@ -1788,10 +1830,24 @@
 
   function onTxTypeChange() {
     var t = document.getElementById('txType').value;
-    document.getElementById('txOrderFields').style.display = t === 'earn' ? 'block' : 'none';
-    document.getElementById('txPointsHint').textContent = t === 'earn' ? '10 pts per ₹100' : (t === 'redeem' ? 'Positive number to deduct' : 'Positive or negative adjustment');
-    if (t === 'earn') recalcTxPoints();
-    else document.getElementById('txPointsDelta').value = t === 'redeem' ? '100' : '0';
+    var showOrder = t === 'earn' || t === 'refund' || t === 'reversal';
+    document.getElementById('txOrderFields').style.display = showOrder ? 'block' : 'none';
+    if (t === 'earn') {
+      document.getElementById('txPointsHint').textContent = '10 pts per ₹100';
+      recalcTxPoints();
+    } else if (t === 'redeem') {
+      document.getElementById('txPointsHint').textContent = 'Positive number to deduct';
+      document.getElementById('txPointsDelta').value = '100';
+    } else if (t === 'refund' || t === 'reversal') {
+      document.getElementById('txPointsHint').textContent = 'Positive number of points to reverse';
+      document.getElementById('txPointsDelta').value = '0';
+    } else if (t === 'expired') {
+      document.getElementById('txPointsHint').textContent = 'Positive number of points to expire';
+      document.getElementById('txPointsDelta').value = '0';
+    } else {
+      document.getElementById('txPointsHint').textContent = 'Positive or negative adjustment';
+      document.getElementById('txPointsDelta').value = '0';
+    }
   }
 
   function recalcTxPoints() {
@@ -1819,9 +1875,10 @@
     var cust = (state.customers || []).find(function (c) { return c.id === custId; });
     if (!cust) { errEl.textContent = 'Select a customer first.'; errEl.style.display = 'block'; return; }
 
-    var delta = txType === 'redeem' ? -Math.abs(rawPts) : rawPts;
-    if (txType === 'redeem' && (cust.points + delta) < 0) {
-      errEl.textContent = 'Insufficient Bee Points balance for this redemption.';
+    var isDeduction = txType === 'redeem' || txType === 'refund' || txType === 'reversal' || txType === 'expired';
+    var delta = isDeduction ? -Math.abs(rawPts) : rawPts;
+    if ((Number(cust.points || 0) + delta) < 0) {
+      errEl.textContent = 'Insufficient Bee Points balance for this transaction.';
       errEl.style.display = 'block';
       return;
     }
@@ -1829,48 +1886,19 @@
     var btn = document.getElementById('txSaveBtn');
     btn.disabled = true;
     try {
-      var orderRef = 'HBL-' + Date.now().toString().slice(-6);
-      var newPoints = Math.max(0, Number(cust.points || 0) + delta);
-      var newOrders = txType === 'earn' ? Number(cust.total_orders || 0) + 1 : Number(cust.total_orders || 0);
-      var newSpent = txType === 'earn' ? Number(cust.total_spent || 0) + orderAmt : Number(cust.total_spent || 0);
-
-      var upd = await supabaseClient.from('bee_points_customers').update({
-        points: newPoints,
-        total_orders: newOrders,
-        total_spent: newSpent,
-        updated_at: new Date().toISOString()
-      }).eq('id', cust.id);
-      if (upd.error) throw upd.error;
-
-      if (state.schemaReady.transactions) {
-        await supabaseClient.from('bee_points_transactions').insert([{
-          customer_id: cust.id,
-          tx_type: txType,
-          points_delta: delta,
-          order_amount: txType === 'earn' ? orderAmt : 0,
-          order_ref: txType === 'earn' ? orderRef : null,
-          product_category: txType === 'earn' ? prodCat : null,
-          traffic_source: txType === 'earn' ? source : null,
-          notes: notes || null
-        }]);
-      }
-
-      if (txType === 'earn' && state.schemaReady.orders) {
-        await supabaseClient.from('customer_orders').insert([{
-          order_ref: orderRef,
-          customer_id: cust.id,
-          customer_name: cust.name,
-          customer_mobile: cust.mobile,
-          product_id: prodId || null,
-          product_name: prodName || 'Custom / General Order',
-          product_category: prodCat,
-          quantity: qty,
-          order_amount: orderAmt,
-          points_earned: Math.max(0, delta),
-          traffic_source: source,
-          notes: notes || null
-        }]);
-      }
+      var rpcRes = await supabaseClient.rpc('record_bee_points_transaction', {
+        p_customer_id: cust.id,
+        p_tx_type: txType,
+        p_points_delta: rawPts,
+        p_order_amount: (txType === 'earn' || txType === 'refund' || txType === 'reversal') ? orderAmt : 0,
+        p_product_id: prodId || null,
+        p_product_name: prodName || null,
+        p_product_category: prodCat || null,
+        p_quantity: qty,
+        p_traffic_source: source || null,
+        p_notes: notes || null
+      });
+      if (rpcRes.error) throw rpcRes.error;
 
       closeModal('orderTxModal');
       await refreshAll();
@@ -2033,8 +2061,13 @@
       if (el) el.addEventListener(id === 'bpSearch' ? 'input' : 'change', function () { state.bpPage = 0; renderBpTable(); });
     });
 
-    var txFilter = document.getElementById('bpTxTypeFilter');
-    if (txFilter) txFilter.addEventListener('change', function () { state.bpTxPage = 0; renderBpTransactionsTable(); });
+    ['bpTxTypeFilter', 'bpTxSearch'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener(id === 'bpTxSearch' ? 'input' : 'change', function () {
+        state.bpTxState.page = 0;
+        loadBpTransactionsPage();
+      });
+    });
 
     ['reviewsSearch', 'reviewsStatusFilter', 'reviewsCatFilter'].forEach(function (id) {
       var el = document.getElementById(id);
