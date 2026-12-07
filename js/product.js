@@ -38,7 +38,8 @@ async function loadProducts() {
 const DIVINE_GOD_COLORS = {
     'Krishna': '#1a6b3c', 'Ganesha': '#e67e22', 'Hanuman': '#c0392b',
     'Durga': '#8e0c52', 'Kali': '#4A0E8F', 'Saraswati': '#8e44ad',
-    'Siva': '#1a3a5c', 'Lakshmi': '#d4a017', 'Murugan': '#FF9933', 'Vishnu': '#1a3a7c', 'Rama': '#1a6b3c'
+    'Siva': '#1a3a5c', 'Lakshmi': '#d4a017', 'Murugan': '#FF9933', 'Vishnu': '#1a3a7c', 'Rama': '#1a6b3c',
+    'Karuppa': '#7f1d1d', 'Santa': '#b91c1c', 'Allah': '#14532d', 'Jesus': '#8b2635'
 };
 
 function buildDivineWALink(prod) {

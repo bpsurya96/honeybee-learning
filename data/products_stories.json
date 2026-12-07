@@ -296,5 +296,139 @@
       "lord vishnu children story",
       "dharma protection book kids india"
     ]
+  },
+  {
+    "id": "ds-010",
+    "title": "Karuppa's Gentle Blessing — Stories of Fairness & Listening",
+    "godCharacter": "Karuppa",
+    "godEmoji": "🐎",
+    "godColor": "#7f1d1d",
+    "lesson": "Fairness, Listening & Courage",
+    "lessonEmoji": "⚖️",
+    "price": 86,
+    "badge": "Newly Launched",
+    "badgeType": "new",
+    "fallbackEmoji": "🐎",
+    "image": "images/divine_kits/Karuppa/karuppa-cover.jpg",
+    "images": [
+      "images/divine_kits/Karuppa/karuppa-cover.jpg",
+      "images/divine_kits/Karuppa/karuppa-page-1.jpg",
+      "images/divine_kits/Karuppa/karuppa-page-2.jpg",
+      "images/divine_kits/Karuppa/karuppa-page-3.jpg"
+    ],
+    "shortDesc": "Karuppasamy gently shares his name-woven bedtime tales with your child — teaching fairness, caring listening and brave hearts.",
+    "fullDesc": "Karuppasamy smiles and says: '[Child's Name], always stand for what is right, listen with a caring heart, and walk safely with bravery!'\n\nFrom the chimes of his golden anklet teaching fairness and sharing, to the golden earring reminding children to listen patiently before helping others, this soothing Divine Bedtime Stories book ends with a comforting blessing and Karuppasamy mantra before sleep.\n\nA heartwarming keepsake rooted in South Indian heritage — personalised with your child's name!",
+    "tags": [
+      "🐎 Karuppa Series",
+      "⚖️ Teaches: Fairness",
+      "📖 Ages 2–10",
+      "🪷 Personalised Name"
+    ],
+    "keywords": [
+      "karuppa story book kids",
+      "karuppasamy bedtime story book",
+      "personalised karuppa book",
+      "divine bedtime stories karuppa"
+    ]
+  },
+  {
+    "id": "ds-011",
+    "title": "Santa's Gentle Blessing — Peaceful Tales of Patience & Joy",
+    "godCharacter": "Santa",
+    "godEmoji": "🎅",
+    "godColor": "#b91c1c",
+    "lesson": "Patience, Kindness & Hope",
+    "lessonEmoji": "🎁",
+    "price": 86,
+    "badge": "Newly Launched",
+    "badgeType": "new",
+    "fallbackEmoji": "🎅",
+    "image": "images/divine_kits/Santa/santa-cover.jpg",
+    "images": [
+      "images/divine_kits/Santa/santa-cover.jpg",
+      "images/divine_kits/Santa/santa-page-1.jpg",
+      "images/divine_kits/Santa/santa-page-2.jpg"
+    ],
+    "shortDesc": "Santa Claus calls your child by name with cosy festive bedtime stories — teaching patience, joy, courage and kindness all year round.",
+    "fullDesc": "Santa laughs warmly and says: '[Child's Name], these little lessons can make every day brighter — not only Christmas!'\n\nThrough charming bedtime stories like 'The Velvet Toy Sack', where even an eager little toy puppy learns to wait patiently for its turn, this Divine Bedtime Stories book nurtures patience, joyful sharing, and a peaceful blessing from Numbers 6:24–26 before sweet dreams.\n\nA joyful Christmas or anytime bedtime gift — personalised just for your child!",
+    "tags": [
+      "🎅 Santa Series",
+      "🎁 Teaches: Patience",
+      "📖 Ages 2–10",
+      "🎄 Personalised Name"
+    ],
+    "keywords": [
+      "santa claus story book kids",
+      "personalised santa bedtime book",
+      "christmas story book children india",
+      "divine bedtime stories santa"
+    ]
+  },
+  {
+    "id": "ds-012",
+    "title": "Allah's Gentle Blessing — Kindness, Hope & Peaceful Sleep",
+    "godCharacter": "Allah",
+    "godEmoji": "🌙",
+    "godColor": "#14532d",
+    "lesson": "Kindness, Trust & Gratitude",
+    "lessonEmoji": "🤲",
+    "price": 86,
+    "badge": "Newly Launched",
+    "badgeType": "new",
+    "fallbackEmoji": "🌙",
+    "image": "images/divine_kits/Allah/allah-cover.jpg",
+    "images": [
+      "images/divine_kits/Allah/allah-cover.jpg",
+      "images/divine_kits/Allah/allah-page-1.jpg",
+      "images/divine_kits/Allah/allah-page-2.jpg",
+      "images/divine_kits/Allah/allah-page-3.jpg"
+    ],
+    "shortDesc": "Gentle bedtime stories woven with your child's name — inspiring kindness to neighbours, hopefulness, gratitude and trust in Allah.",
+    "fullDesc": "Warm, comforting bedtime tales whisper a gentle reminder to [Child's Name]: 'Do your best, stay hopeful, help those around you, and trust Allah.'\n\nThrough sweet illustrated stories like 'The Helping Hand' — teaching everyday kindness — and reminders to stay positive and grateful, each book closes with a peaceful bedtime dua (Alhamdulillah) and Qur'an 13:28 ('Indeed, in the remembrance of Allah do hearts find rest').\n\nA cherished Eid or everyday bedtime keepsake, personalised for your child!",
+    "tags": [
+      "🌙 Allah Series",
+      "🤲 Teaches: Kindness",
+      "📖 Ages 2–10",
+      "✨ Personalised Name"
+    ],
+    "keywords": [
+      "allah gentle blessing book kids",
+      "islamic bedtime story book children",
+      "personalised eid gift story book",
+      "divine bedtime stories allah"
+    ]
+  },
+  {
+    "id": "ds-013",
+    "title": "Jesus Christ's Gentle Blessing — Love, Wisdom & Peace",
+    "godCharacter": "Jesus",
+    "godEmoji": "✝️",
+    "godColor": "#8b2635",
+    "lesson": "Wisdom, Kindness & Obedience",
+    "lessonEmoji": "🕊️",
+    "price": 86,
+    "badge": "Newly Launched",
+    "badgeType": "new",
+    "fallbackEmoji": "✝️",
+    "image": "images/divine_kits/Jesus/jesus-cover.jpg",
+    "images": [
+      "images/divine_kits/Jesus/jesus-cover.jpg",
+      "images/divine_kits/Jesus/jesus-page-1.jpg",
+      "images/divine_kits/Jesus/jesus-page-2.jpg"
+    ],
+    "shortDesc": "Jesus smiles and shares gentle parables with your child by name — nurturing wisdom, honesty, obedience and peaceful sleep.",
+    "fullDesc": "Jesus smiles gently and says: '[Child's Name], you can give all your worries to God before you sleep and wake up ready for a beautiful new day.'\n\nInspired by beloved parables such as 'The Wise House Builders', this soothing Divine Bedtime Stories book teaches listening, strong choices, truthfulness, and love for others — closing with uplifting Bible verses from John 13:34, Colossians 3:20 and Proverbs 12:22.\n\nA comforting keepsake for birthdays, Christmas, or peaceful family bedtime reading!",
+    "tags": [
+      "✝️ Jesus Series",
+      "🕊️ Teaches: Wisdom",
+      "📖 Ages 2–10",
+      "📖 Personalised Name"
+    ],
+    "keywords": [
+      "jesus christ story book kids",
+      "personalised bible bedtime book",
+      "christian story book children india",
+      "divine bedtime stories jesus"
+    ]
   }
 ]

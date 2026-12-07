@@ -386,7 +386,7 @@ function renderLearningProducts(typeFilter, resetPage) {
     const cardsHTML = visible.map((p) => {
         const isDivine = p.productType === 'divine';
         if (isDivine) {
-            const _gc = {'Krishna':'#1a6b3c','Ganesha':'#e67e22','Hanuman':'#c0392b','Saraswathi':'#8e44ad','Durga':'#c0392b','Shiva':'#1a3a5c','Lakshmi':'#d4a017','Murugan':'#FF9933','Rama':'#1a6b3c'}[p.godCharacter] || '#4A0E8F';
+            const _gc = {'Krishna':'#1a6b3c','Ganesha':'#e67e22','Hanuman':'#c0392b','Saraswathi':'#8e44ad','Durga':'#c0392b','Shiva':'#1a3a5c','Lakshmi':'#d4a017','Murugan':'#FF9933','Rama':'#1a6b3c','Karuppa':'#7f1d1d','Santa':'#b91c1c','Allah':'#14532d','Jesus':'#8b2635'}[p.godCharacter] || '#4A0E8F';
             const _wa = buildDivineWhatsAppLink(p);
             return '<div class="learning-card reveal" style="border:2px solid rgba(212,160,23,0.35);position:relative;overflow:hidden;">'
                 + '<div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#FF9933,#D4A017,#FF9933);"></div>'
