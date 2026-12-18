@@ -1210,6 +1210,53 @@ body:has(.explainer-overlay.open) .hb-header-wrap {
   font-weight: 600;
 }
 
+.hb-footer-dev-wrap {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+}
+
+.hb-footer-dev-badge {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 50px;
+  background: rgba(255, 204, 0, 0.08);
+  border: 1px solid rgba(255, 204, 0, 0.24);
+  text-decoration: none;
+  font-size: 0.76rem;
+  line-height: 1.3;
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.hb-footer-dev-badge:hover {
+  transform: translateY(-1px);
+  background: rgba(255, 204, 0, 0.14);
+  border-color: rgba(251, 191, 36, 0.55);
+}
+
+.hb-footer-dev-dot {
+  font-size: 0.8rem;
+}
+
+.hb-footer-dev-label {
+  color: #9ca3af;
+  font-weight: 600;
+}
+
+.hb-footer-dev-brand {
+  color: #fbbf24;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.hb-footer-dev-badge:hover .hb-footer-dev-brand {
+  color: #fef08a;
+}
+
 @media (max-width: 900px) {
   .hb-footer-grid {
     grid-template-columns: 1fr;

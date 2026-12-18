@@ -202,8 +202,92 @@ const extraStylesheets = ['css/pages.css'];
       color: var(--green);
     }
 
+    .tech-partner-card {
+      margin-top: 28px;
+      background: linear-gradient(135deg, #071426 0%, #0f2342 100%);
+      color: #e2e8f0;
+      border-radius: 20px;
+      padding: 32px 36px;
+      border: 1.5px solid rgba(251, 191, 36, 0.28);
+      box-shadow: 0 8px 28px rgba(7, 20, 38, 0.14);
+    }
+
+    .tech-partner-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #fbbf24;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      padding: 4px 12px;
+      border-radius: 50px;
+      margin-bottom: 12px;
+    }
+
+    .tech-partner-card h2 {
+      font-family: 'Fredoka One', cursive;
+      color: #ffffff;
+      font-size: 1.45rem;
+      margin: 0 0 10px;
+    }
+
+    .tech-partner-card p {
+      color: #cbd5e1;
+      font-size: 0.95rem;
+      font-weight: 600;
+      line-height: 1.7;
+      margin: 0 0 20px;
+    }
+
+    .tech-partner-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .tech-partner-btn-primary {
+      display: inline-block;
+      background: #fbbf24;
+      color: #071426;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 11px 22px;
+      border-radius: 50px;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .tech-partner-btn-primary:hover {
+      background: #fef08a;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(251, 191, 36, 0.28);
+    }
+
+    .tech-partner-btn-secondary {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 10px 20px;
+      border-radius: 50px;
+      text-decoration: none;
+      transition: background 0.2s, border-color 0.2s, transform 0.2s;
+    }
+
+    .tech-partner-btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.4);
+      transform: translateY(-2px);
+    }
+
     @media (max-width: 600px) {
-      .about-story-block {
+      .about-story-block,
+      .tech-partner-card {
         padding: 24px 20px;
       }
 
@@ -411,6 +495,36 @@ const extraStylesheets = ['css/pages.css'];
       <div class="cta-btns">
         <a href="products.html" class="cta-btn-browse">📚 Browse Learning Products</a>
         <a href="https://wa.me/918883624873" target="_blank" class="cta-btn-wa">💬 WhatsApp Us</a>
+      </div>
+    </div>
+
+    <!-- TECHNOLOGY & ARCHITECTURE PARTNER -->
+    <div class="tech-partner-card">
+      <span class="tech-partner-tag">⚡ Web Architecture &amp; Technology Partner</span>
+      <h2>Developed &amp; Architected by Vectarise Analytics</h2>
+      <p>
+        The HoneyBee Learning digital storefront, product discovery experience, WhatsApp order workflow, and analytics
+        architecture were engineered by <strong>Vectarise Analytics</strong> — an India-based Digital Technology, AI
+        Automation, Data Analytics &amp; Custom Web Software company turning technology and intelligence into business
+        growth.
+      </p>
+      <div class="tech-partner-actions">
+        <a
+          href="https://vectariseanalytics.in/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="tech-partner-btn-primary"
+        >
+          Visit Vectarise Analytics ↗
+        </a>
+        <a
+          href="https://vectariseanalytics.in/portfolio"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="tech-partner-btn-secondary"
+        >
+          View Portfolio &amp; Work ↗
+        </a>
       </div>
     </div>
 
