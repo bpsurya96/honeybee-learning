@@ -40,6 +40,7 @@
       analytics: false,
       transactions: false,
       orders: false,
+      crm: false,
       reviews: false,
       settings: false
     },
@@ -73,6 +74,7 @@
     products: { title: 'Product Analytics', sub: 'Product & category views, personalisation, enquiries & ratings' },
     customers: { title: 'Customer Insights', sub: 'Legitimate profiles from Bee Points, orders & reviews' },
     marketing: { title: 'Marketing Analytics', sub: 'Traffic sources, referral channels & UTM campaign attribution' },
+    orders: { title: 'Order Management CRM', sub: 'Create & track orders, costs, net profit, shipping & customer reviews' },
     'bee-points': { title: 'Bee Points & Orders', sub: 'Loyalty accounts, confirmed orders, points issued & redeemed' },
     reviews: { title: 'Reviews & Feedback', sub: 'Submitted reviews moderation, ratings distribution & trends' },
     activity: { title: 'Recent Activity', sub: 'Chronological event feed (updated on load / manual or 30s poll)' },
@@ -374,7 +376,10 @@
     await Promise.all([
       loadBeePointsData(),
       loadAnalyticsMetrics(bounds),
-      loadDynamicReviews()
+      loadDynamicReviews(),
+      (global.HBLOrderCRM && typeof global.HBLOrderCRM.loadOrders === 'function')
+        ? global.HBLOrderCRM.loadOrders()
+        : Promise.resolve()
     ]);
 
     await Promise.all([
@@ -594,6 +599,9 @@
     renderBeePoints();
     renderReviews();
     renderActivityTable();
+    if (global.HBLOrderCRM && typeof global.HBLOrderCRM.renderAll === 'function') {
+      global.HBLOrderCRM.renderAll();
+    }
   }
 
   // 1. OVERVIEW
@@ -1713,6 +1721,7 @@
         ['analytics_sessions & analytics_events RPCs', state.schemaReady.analytics, state.schemaReady.analytics ? 'Tracking & aggregation active' : 'Not installed yet (see SQL migration)'],
         ['bee_points_transactions', state.schemaReady.transactions, state.schemaReady.transactions ? 'Points ledger active' : 'Not installed yet'],
         ['customer_orders', state.schemaReady.orders, state.schemaReady.orders ? 'Confirmed Order Ledger active' : 'Not installed yet'],
+        ['Order CRM (hbl_order_items / hbl_order_shipping)', state.schemaReady.crm, state.schemaReady.crm ? 'Order CRM schema & RPCs active' : 'Run 20261218_order_crm.sql migration'],
         ['customer_reviews', state.schemaReady.reviews, state.schemaReady.reviews ? 'Review persistence & moderation active' : 'Not installed yet']
       ];
       hList.innerHTML = checks.map(function (c) {
@@ -1729,6 +1738,8 @@
         '<div style="font-size:0.78rem;color:var(--hbl-muted);margin-top:3px;">Measurement ID <code>' + escapeHtml(cfg.GA4_MEASUREMENT_ID || 'G-R4YMNFP0WP') + '</code> receives events from tracker.js. GA4 Reporting API requires OAuth2/service-account credentials on a server backend, so first-party Supabase analytics powers this static dashboard directly.</div></div>' +
         '<div style="padding:8px 0;border-bottom:1px solid #f4efe4;"><strong>Meta Pixel</strong> <span class="hbl-pill green">Tag Active</span>' +
         '<div style="font-size:0.78rem;color:var(--hbl-muted);margin-top:3px;">Pixel ID <code>' + escapeHtml(cfg.META_PIXEL_ID || '1578885053978376') + '</code> receives PageView, ViewContent, Contact & custom events.</div></div>' +
+        '<div style="padding:8px 0;border-bottom:1px solid #f4efe4;"><strong>Shipping Integration Layer</strong> <span class="hbl-pill amber">Manual Active</span>' +
+        '<div style="font-size:0.78rem;color:var(--hbl-muted);margin-top:3px;">Provider-independent layer ready for Shiprocket, NimbusPost &amp; Shippo via backend Supabase Edge Functions. Live API calls stay disabled until server secrets are configured.</div></div>' +
         '<div style="padding:8px 0;"><strong>Privacy &amp; Opt-Out</strong> <span class="hbl-pill blue">Enabled</span>' +
         '<div style="font-size:0.78rem;color:var(--hbl-muted);margin-top:3px;">Tracker respects <code>Do Not Track</code> and the storefront footer opt-out toggle. Admin visits are excluded automatically.</div></div>';
     }
@@ -2003,12 +2014,27 @@
     bd.classList.toggle('open', Boolean(open));
   }
 
+  function showToast(message, type) {
+    var container = document.getElementById('hblToastContainer');
+    if (!container) return;
+    var el = document.createElement('div');
+    el.className = 'hbl-toast ' + (type || 'info');
+    el.textContent = message;
+    container.appendChild(el);
+    setTimeout(function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }, 3600);
+  }
+
   function toggleMobileReveal() {
     state.revealMobiles = !state.revealMobiles;
     var btn = document.getElementById('toggleRevealMobilesBtn');
     if (btn) btn.textContent = state.revealMobiles ? '🙈 Mask Mobiles' : '👁️ Show Full Mobiles';
     renderCustomersDirectory();
     renderBpTable();
+    if (global.HBLOrderCRM && typeof global.HBLOrderCRM.renderOrdersTable === 'function') {
+      global.HBLOrderCRM.renderOrdersTable();
+    }
   }
 
   function applyCustomDates() {
@@ -2131,7 +2157,20 @@
     loadActivityPage: loadActivityPage,
     checkSystemHealth: checkSystemHealth,
     copyUtmUrl: copyUtmUrl,
-    exportCsv: exportCsv
+    exportCsv: exportCsv,
+    getSupabaseClient: function () { return supabaseClient; },
+    getState: function () { return state; },
+    getDateBounds: getDateBounds,
+    showToast: showToast,
+    escapeHtml: escapeHtml,
+    formatNum: formatNum,
+    formatCurrency: formatCurrency,
+    formatDateShort: formatDateShort,
+    formatDateTime: formatDateTime,
+    maskMobile: maskMobile,
+    renderPagination: renderPagination,
+    safeCsvCell: safeCsvCell,
+    isMissingRelationErr: isMissingRelationErr
   };
 
   if (global.document.readyState === 'loading') {
