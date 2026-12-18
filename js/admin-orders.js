@@ -40,12 +40,17 @@
 
   var crmState = {
     orders: [],
+    totalOrders: 0,
+    summary: null,
+    couriers: [],
+    analytics: null,
     subTab: 'list',
     page: 0,
     limit: 15,
     editOrderId: null,
     quickOrderId: null,
     deleteOrderId: null,
+    searchTimer: null,
     eventsBound: false
   };
 
@@ -120,34 +125,77 @@
     };
   }
 
-  // ─── LOAD ORDERS ───
+  function getFilterParams() {
+    return {
+      search: ((document.getElementById('crmOrderSearch') || {}).value || '').trim(),
+      dateFrom: (document.getElementById('crmDateFrom') || {}).value || null,
+      dateTo: (document.getElementById('crmDateTo') || {}).value || null,
+      status: (document.getElementById('crmStatusFilter') || {}).value || 'all',
+      bookType: (document.getElementById('crmBookTypeFilter') || {}).value || 'all',
+      source: (document.getElementById('crmSourceFilter') || {}).value || 'all',
+      courier: (document.getElementById('crmCourierFilter') || {}).value || 'all'
+    };
+  }
+
+  // ─── LOAD ORDERS (SERVER-SIDE PAGINATION, NO 1,000-ROW TRUNCATION) ───
   async function loadOrders() {
     var sb = admin().getSupabaseClient ? admin().getSupabaseClient() : null;
     var st = admin().getState ? admin().getState() : null;
     if (!sb || !st) return;
 
+    var f = getFilterParams();
     try {
-      var res = await sb.rpc('get_crm_orders');
+      var res = await sb.rpc('get_crm_orders_page', {
+        p_search: f.search,
+        p_date_from: f.dateFrom,
+        p_date_to: f.dateTo,
+        p_status: f.status,
+        p_book_type: f.bookType,
+        p_source: f.source,
+        p_courier: f.courier,
+        p_limit: crmState.limit,
+        p_offset: crmState.page * crmState.limit
+      });
       if (res.error) {
         if (admin().isMissingRelationErr && admin().isMissingRelationErr(res.error)) {
           st.schemaReady.crm = false;
           crmState.orders = Array.isArray(st.orders) ? st.orders : [];
+          crmState.totalOrders = crmState.orders.length;
+          crmState.summary = null;
+          crmState.couriers = [];
         } else {
           throw res.error;
         }
       } else {
         st.schemaReady.crm = true;
-        crmState.orders = Array.isArray(res.data) ? res.data : [];
+        var payload = res.data || {};
+        crmState.orders = Array.isArray(payload.rows) ? payload.rows : [];
+        crmState.totalOrders = Number(payload.total || 0);
+        crmState.summary = payload.summary || null;
+        crmState.couriers = Array.isArray(payload.couriers) ? payload.couriers : [];
       }
     } catch (err) {
       console.error('Order CRM load error:', err);
       toast('Could not load CRM orders: ' + ((err && err.message) || 'Unknown error'), 'error');
       crmState.orders = Array.isArray(st.orders) ? st.orders : [];
+      crmState.totalOrders = crmState.orders.length;
     }
 
     updateSchemaBanner();
     populateCourierFilterAndDatalist();
     updateAwaitingBadge();
+  }
+
+  async function fetchFreshOrder(orderId) {
+    var cached = crmState.orders.find(function (x) { return x.id === orderId; }) || null;
+    var sb = admin().getSupabaseClient ? admin().getSupabaseClient() : null;
+    var st = admin().getState ? admin().getState() : null;
+    if (!sb || !st || !st.schemaReady.crm) return cached;
+    try {
+      var res = await sb.rpc('get_crm_order_by_id', { p_order_id: orderId });
+      if (!res.error && res.data) return res.data;
+    } catch (_e) {}
+    return cached;
   }
 
   function updateSchemaBanner() {
@@ -161,23 +209,25 @@
   function updateAwaitingBadge() {
     var badge = document.getElementById('awaitingShipmentBadge');
     if (!badge) return;
-    var count = crmState.orders.filter(function (o) {
-      if (o.status === 'cancelled' || o.status === 'delivered' || o.status === 'returned') return false;
-      var shipSt = (o.shipping && o.shipping.shipping_status) || 'Not Shipped';
-      return shipSt === 'Not Shipped' || shipSt === 'Ready to Ship';
-    }).length;
+    var count = crmState.summary
+      ? Number(crmState.summary.awaiting_shipment || 0)
+      : crmState.orders.filter(function (o) {
+          if (o.status === 'cancelled' || o.status === 'delivered' || o.status === 'returned') return false;
+          var shipSt = (o.shipping && o.shipping.shipping_status) || 'Not Shipped';
+          return shipSt === 'Not Shipped' || shipSt === 'Ready to Ship';
+        }).length;
     badge.textContent = String(count);
     badge.style.display = count > 0 ? 'inline-block' : 'none';
   }
 
   function populateCourierFilterAndDatalist() {
     var presets = (shippingApi().COURIER_PRESETS || []).map(function (c) { return c.name; });
-    var fromOrders = crmState.orders
-      .map(function (o) { return o.shipping && o.shipping.courier_company; })
-      .filter(Boolean);
+    var fromDb = Array.isArray(crmState.couriers) && crmState.couriers.length
+      ? crmState.couriers
+      : crmState.orders.map(function (o) { return o.shipping && o.shipping.courier_company; }).filter(Boolean);
 
     var unique = [];
-    presets.concat(fromOrders).forEach(function (name) {
+    presets.concat(fromDb).forEach(function (name) {
       if (name && unique.indexOf(name) === -1) unique.push(name);
     });
 
@@ -199,15 +249,12 @@
     }
   }
 
-  // ─── FILTERING ───
+  // ─── FILTERING (client helper kept for fallback / testing) ───
   function getFilteredOrders() {
-    var q = ((document.getElementById('crmOrderSearch') || {}).value || '').trim().toLowerCase();
-    var from = (document.getElementById('crmDateFrom') || {}).value || '';
-    var to = (document.getElementById('crmDateTo') || {}).value || '';
-    var status = (document.getElementById('crmStatusFilter') || {}).value || 'all';
-    var bookType = (document.getElementById('crmBookTypeFilter') || {}).value || 'all';
-    var source = (document.getElementById('crmSourceFilter') || {}).value || 'all';
-    var courier = (document.getElementById('crmCourierFilter') || {}).value || 'all';
+    var f = getFilterParams();
+    var q = f.search.toLowerCase();
+    var from = f.dateFrom || '';
+    var to = f.dateTo || '';
 
     return crmState.orders.filter(function (o) {
       var ship = o.shipping || {};
@@ -215,22 +262,22 @@
 
       if (from && ordDate && ordDate < from) return false;
       if (to && ordDate && ordDate > to) return false;
-      if (status !== 'all' && o.status !== status) return false;
+      if (f.status !== 'all' && o.status !== f.status) return false;
 
       var primaryBookType = o.book_type || o.product_category || '';
-      if (bookType !== 'all') {
+      if (f.bookType !== 'all') {
         var hasMatchingItem = Array.isArray(o.items) && o.items.some(function (it) {
-          return it.book_type === bookType;
+          return it.book_type === f.bookType;
         });
-        if (primaryBookType !== bookType && !hasMatchingItem) return false;
+        if (primaryBookType !== f.bookType && !hasMatchingItem) return false;
       }
 
       var ordSource = o.traffic_source || 'Direct';
-      if (source !== 'all' && ordSource !== source) return false;
+      if (f.source !== 'all' && ordSource !== f.source) return false;
 
       var ordCourier = (ship.courier_company || '').trim();
-      if (courier === '__none__' && ordCourier !== '') return false;
-      if (courier !== 'all' && courier !== '__none__' && ordCourier !== courier) return false;
+      if (f.courier === '__none__' && ordCourier !== '') return false;
+      if (f.courier !== 'all' && f.courier !== '__none__' && ordCourier !== f.courier) return false;
 
       if (q) {
         var itemText = Array.isArray(o.items)
@@ -252,7 +299,7 @@
     });
   }
 
-  function resetFilters() {
+  async function resetFilters() {
     ['crmOrderSearch', 'crmDateFrom', 'crmDateTo'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.value = '';
@@ -262,7 +309,8 @@
       if (el) el.value = 'all';
     });
     crmState.page = 0;
-    renderOrdersTable();
+    await loadOrders();
+    renderAll();
   }
 
   // ─── SUB-TAB & RENDER ENTRYPOINT ───
@@ -292,17 +340,28 @@
     var grid = document.getElementById('crmQuickSummaryGrid');
     if (!grid) return;
 
-    var activeOrders = crmState.orders.filter(function (o) { return o.status !== 'cancelled'; });
-    var totalRev = activeOrders.reduce(function (s, o) { return s + computeOrderFinancials(o).orderTotal; }, 0);
-    var totalProfit = activeOrders.reduce(function (s, o) { return s + computeOrderFinancials(o).netProfit; }, 0);
-    var awaitingShip = activeOrders.filter(function (o) {
-      if (o.status === 'delivered' || o.status === 'returned') return false;
-      var sh = (o.shipping && o.shipping.shipping_status) || 'Not Shipped';
-      return sh === 'Not Shipped' || sh === 'Ready to Ship';
-    }).length;
+    var activeCount, cancelledCount, totalRev, totalProfit, awaitingShip;
+    if (crmState.summary) {
+      activeCount = Number(crmState.summary.active_orders || 0);
+      cancelledCount = Number(crmState.summary.cancelled_orders || 0);
+      totalRev = Number(crmState.summary.total_revenue || 0);
+      totalProfit = Number(crmState.summary.total_profit || 0);
+      awaitingShip = Number(crmState.summary.awaiting_shipment || 0);
+    } else {
+      var activeOrders = crmState.orders.filter(function (o) { return o.status !== 'cancelled'; });
+      activeCount = activeOrders.length;
+      cancelledCount = crmState.orders.length - activeOrders.length;
+      totalRev = activeOrders.reduce(function (s, o) { return s + computeOrderFinancials(o).orderTotal; }, 0);
+      totalProfit = activeOrders.reduce(function (s, o) { return s + computeOrderFinancials(o).netProfit; }, 0);
+      awaitingShip = activeOrders.filter(function (o) {
+        if (o.status === 'delivered' || o.status === 'returned') return false;
+        var sh = (o.shipping && o.shipping.shipping_status) || 'Not Shipped';
+        return sh === 'Not Shipped' || sh === 'Ready to Ship';
+      }).length;
+    }
 
     var cards = [
-      { label: 'Active Orders', icon: '📦', val: fmtNum(activeOrders.length), foot: (crmState.orders.length - activeOrders.length) + ' cancelled' },
+      { label: 'Active Orders', icon: '📦', val: fmtNum(activeCount), foot: cancelledCount + ' cancelled' },
       { label: 'Total Revenue (Excl. Cancelled)', icon: '💰', val: fmtMoney(totalRev), foot: 'Selling + Shipping collected' },
       { label: 'Estimated Net Profit', icon: '📈', val: fmtMoney(totalProfit), foot: totalRev > 0 ? ((totalProfit / totalRev) * 100).toFixed(1) + '% net margin' : '—' },
       { label: 'Awaiting Shipment', icon: '🚚', val: fmtNum(awaitingShip), foot: 'Not Shipped / Ready to Ship' }
@@ -322,15 +381,23 @@
     var pag = document.getElementById('crmOrdersPagination');
     if (!tbody) return;
 
-    var filtered = getFilteredOrders();
-    var limit = crmState.limit;
-    var maxPage = Math.max(0, Math.ceil(filtered.length / limit) - 1);
-    if (crmState.page > maxPage) crmState.page = maxPage;
-    var slice = filtered.slice(crmState.page * limit, (crmState.page + 1) * limit);
+    var st = admin().getState ? admin().getState() : null;
+    var serverPaged = Boolean(st && st.schemaReady && st.schemaReady.crm);
+    var slice, totalCount;
+    if (serverPaged) {
+      slice = crmState.orders || [];
+      totalCount = Number(crmState.totalOrders || 0);
+    } else {
+      var filtered = getFilteredOrders();
+      totalCount = filtered.length;
+      var maxPage = Math.max(0, Math.ceil(totalCount / crmState.limit) - 1);
+      if (crmState.page > maxPage) crmState.page = maxPage;
+      slice = filtered.slice(crmState.page * crmState.limit, (crmState.page + 1) * crmState.limit);
+    }
 
     if (!slice.length) {
       tbody.innerHTML = '<tr><td colspan="13"><div class="hbl-empty"><div class="hbl-empty-icon">📦</div>' +
-        (crmState.orders.length ? 'No orders match the current search or filters.' : 'No orders recorded yet. Click "Create New Order" to add your first CRM order.') +
+        (totalCount || crmState.summary ? 'No orders match the current search or filters.' : 'No orders recorded yet. Click "Create New Order" to add your first CRM order.') +
         '</div></td></tr>';
       if (pag) pag.innerHTML = '';
       return;
@@ -398,9 +465,13 @@
     }).join('');
 
     if (admin().renderPagination) {
-      admin().renderPagination(pag, filtered.length, crmState.page, limit, function (nextPage) {
+      admin().renderPagination(pag, totalCount, crmState.page, crmState.limit, function (nextPage) {
         crmState.page = nextPage;
-        renderOrdersTable();
+        if (serverPaged) {
+          loadOrders().then(renderOrdersTable);
+        } else {
+          renderOrdersTable();
+        }
       });
     }
   }
@@ -655,7 +726,7 @@
     }
   }
 
-  function openOrderModal(orderId) {
+  async function openOrderModal(orderId) {
     crmState.editOrderId = orderId || null;
     populateCustomerPrefillDropdown();
     populateCourierFilterAndDatalist();
@@ -668,7 +739,7 @@
     var bpHint = document.getElementById('crmBeePointsHint');
 
     if (orderId) {
-      var o = crmState.orders.find(function (x) { return x.id === orderId; });
+      var o = await fetchFreshOrder(orderId);
       if (!o) return;
       var ship = o.shipping || {};
       var rev = o.review || {};
@@ -718,9 +789,10 @@
       document.getElementById('crmTrafficSource').value = o.traffic_source || 'WhatsApp';
 
       if (bpHint) {
+        var creditedAmt = Number(o.credited_points != null ? o.credited_points : (o.points_credited ? o.points_earned : 0));
         bpHint.textContent = o.points_credited
-          ? 'Bee Points already credited for this order (editing will not duplicate points).'
-          : 'Points will be credited once to the linked Bee Points customer if > 0.';
+          ? ('Currently credited: ' + creditedAmt + ' pts. Editing points applies only the difference; cancelling/pending reverses credited points.')
+          : 'Points are awarded once the order is in an eligible status (Confirmed / In Progress / Ready to Ship / Shipped / Delivered).';
       }
 
       document.getElementById('crmShippingProvider').value = ship.provider_code || 'manual';
@@ -764,7 +836,7 @@
       document.getElementById('crmShippingStatus').value = 'Not Shipped';
 
       if (bpHint) {
-        bpHint.textContent = 'Points are credited once to the linked Bee Points customer (if mobile is provided).';
+        bpHint.textContent = 'Points are credited once to the linked Bee Points customer when order status is eligible (e.g. Confirmed / Delivered).';
       }
     }
 
@@ -909,8 +981,8 @@
   }
 
   // ─── VIEW ORDER DETAIL MODAL ───
-  function openViewOrderModal(orderId) {
-    var o = crmState.orders.find(function (x) { return x.id === orderId; });
+  async function openViewOrderModal(orderId) {
+    var o = await fetchFreshOrder(orderId);
     if (!o) return;
     var fin = computeOrderFinancials(o);
     var ship = o.shipping || {};
@@ -1166,7 +1238,118 @@
     }
   }
 
-  // ─── CRM ANALYTICS (10 KPIs + 7 CHARTS) ───
+  // ─── CRM ANALYTICS (10 KPIs + 7 CHARTS, DB-SIDE UNBOUNDED) ───
+  async function renderAnalytics() {
+    var sb = admin().getSupabaseClient ? admin().getSupabaseClient() : null;
+    var st = admin().getState ? admin().getState() : null;
+    var scope = (document.getElementById('crmAnalyticsScope') || {}).value || 'all';
+
+    if (sb && st && st.schemaReady && st.schemaReady.crm) {
+      var bounds = (scope === 'global' && admin().getDateBounds) ? admin().getDateBounds() : null;
+      var f = (scope === 'filtered') ? getFilterParams() : {
+        search: '', dateFrom: null, dateTo: null, status: 'all', bookType: 'all', source: 'all', courier: 'all'
+      };
+      try {
+        var res = await sb.rpc('get_crm_analytics', {
+          p_start: bounds ? bounds.startIso : null,
+          p_end: bounds ? bounds.endIso : null,
+          p_search: f.search,
+          p_date_from: f.dateFrom,
+          p_date_to: f.dateTo,
+          p_status: f.status,
+          p_book_type: f.bookType,
+          p_source: f.source,
+          p_courier: f.courier
+        });
+        if (!res.error && res.data) {
+          renderAnalyticsFromServerPayload(res.data);
+          return;
+        }
+      } catch (err) {
+        console.warn('CRM analytics RPC warning:', err);
+      }
+    }
+
+    renderAnalyticsLocalFallback();
+  }
+
+  function renderAnalyticsFromServerPayload(data) {
+    var k = data.kpis || {};
+    var totalRev = Number(k.total_revenue || 0);
+    var totalProfit = Number(k.total_estimated_profit || 0);
+    var activeCount = Number(k.total_orders || 0);
+
+    var kpis = [
+      { label: 'Total Orders (Excl. Cancelled)', icon: '📦', val: fmtNum(activeCount), foot: Number(k.cancelled_orders || 0) + ' cancelled excluded' },
+      { label: 'Total Revenue', icon: '💰', val: fmtMoney(totalRev), foot: 'Selling + Shipping collected' },
+      { label: 'Total Manufacturing Cost', icon: '🏭', val: fmtMoney(k.total_manufacturing_cost), foot: 'Stationery: ' + fmtMoney(k.total_stationery_cost) },
+      { label: 'Total Packaging Cost', icon: '🎁', val: fmtMoney(k.total_packaging_cost), foot: 'Box, cards & wrapping' },
+      { label: 'Total Shipping Expense', icon: '🚚', val: fmtMoney(k.total_shipping_expense), foot: 'Actual courier paid' },
+      { label: 'Total Estimated Profit', icon: '📈', val: fmtMoney(totalProfit), foot: totalRev > 0 ? ((totalProfit / totalRev) * 100).toFixed(1) + '% margin' : '0% margin' },
+      { label: 'Average Order Value', icon: '🧾', val: fmtMoney(k.average_order_value), foot: 'Across ' + fmtNum(activeCount) + ' active orders' },
+      { label: 'Delivered Orders', icon: '✅', val: fmtNum(k.delivered_orders), foot: 'Completed deliveries' },
+      { label: 'Pending Orders', icon: '⏳', val: fmtNum(k.pending_orders), foot: 'Pending / Confirmed / In Progress' },
+      { label: 'Awaiting Shipment', icon: '📬', val: fmtNum(k.awaiting_shipment), foot: 'Not Shipped / Ready to Ship' }
+    ];
+
+    var kpiGrid = document.getElementById('crmAnalyticsKpiGrid');
+    if (kpiGrid) {
+      kpiGrid.innerHTML = kpis.map(function (c) {
+        return '<div class="hbl-kpi-card">' +
+          '<div class="hbl-kpi-top"><span class="hbl-kpi-label">' + esc(c.label) + '</span><span class="hbl-kpi-icon">' + c.icon + '</span></div>' +
+          '<div class="hbl-kpi-value">' + esc(c.val) + '</div>' +
+          '<div class="hbl-kpi-foot"><span>' + esc(c.foot) + '</span></div>' +
+          '</div>';
+      }).join('');
+    }
+
+    var dailySeries = Array.isArray(data.daily_series) ? data.daily_series : [];
+    renderSvgTimeChart('crmRevenueChart', dailySeries, 'revenue', '#f4a227', 'No active order revenue in selected period.');
+    renderSvgTimeChart('crmProfitChart', dailySeries, 'profit', '#1b5e36', 'No profit data in selected period.');
+
+    var bookRows = (data.by_book_type || []).map(function (b) {
+      return { label: b.label, value: Number(b.count || 0), rightText: fmtNum(b.count) + ' orders · ' + fmtMoney(b.revenue) };
+    });
+    renderSimpleBarList('crmBookTypeChart', bookRows, 'No orders by book type yet.');
+
+    var srcRows = (data.by_source || []).map(function (s) {
+      return { label: s.label, value: Number(s.count || 0), rightText: fmtNum(s.count) + ' orders · ' + fmtMoney(s.revenue) };
+    });
+    renderSimpleBarList('crmSourceChart', srcRows, 'No orders by marketing source yet.');
+
+    var statusList = data.by_status || [];
+    var statusTotal = Math.max(1, statusList.reduce(function (sum, x) { return sum + Number(x.count || 0); }, 0));
+    var statusRows = statusList.map(function (s) {
+      var lbl = (ORDER_STATUS_META[s.status] && ORDER_STATUS_META[s.status].label) || s.status || 'Unknown';
+      var cnt = Number(s.count || 0);
+      return { label: lbl, value: cnt, rightText: fmtNum(cnt) + ' (' + Math.round((cnt / statusTotal) * 100) + '%)' };
+    });
+    renderSimpleBarList('crmStatusChart', statusRows, 'No order status data yet.');
+
+    var prodRows = (data.top_profitable_products || []).map(function (p) {
+      var rev = Number(p.revenue || 0);
+      var prof = Number(p.profit || 0);
+      var margin = rev > 0 ? ((prof / rev) * 100).toFixed(0) + '%' : '0%';
+      return {
+        label: p.label,
+        value: prof,
+        color: prof >= 0 ? '#1b5e36' : '#b83227',
+        rightText: fmtMoney(prof) + ' (' + margin + ' · ' + fmtNum(p.count) + ' ord)'
+      };
+    });
+    renderSimpleBarList('crmProfitableProductsChart', prodRows, 'No product profit data yet.');
+
+    var rep = data.customer_repeat_stats || {};
+    var newCusts = Number(rep.new_customers || 0);
+    var repCusts = Number(rep.repeat_customers || 0);
+    var totalCusts = newCusts + repCusts;
+    var repeatRows = totalCusts > 0 ? [
+      { label: 'New Customers (1 order)', value: newCusts, color: '#1a569c', rightText: newCusts + ' (' + Math.round((newCusts / totalCusts) * 100) + '%) · ' + fmtMoney(rep.new_revenue) },
+      { label: 'Repeat Customers (2+ orders)', value: repCusts, color: '#1b5e36', rightText: repCusts + ' (' + Math.round((repCusts / totalCusts) * 100) + '%) · ' + fmtMoney(rep.repeat_revenue) }
+    ] : [];
+    renderSimpleBarList('crmRepeatCustomersChart', repeatRows, 'No customer order data yet.');
+  }
+
   function getAnalyticsScopedOrders() {
     var scope = (document.getElementById('crmAnalyticsScope') || {}).value || 'all';
     if (scope === 'filtered') return getFilteredOrders();
@@ -1259,7 +1442,7 @@
     }).join('');
   }
 
-  function renderAnalytics() {
+  function renderAnalyticsLocalFallback() {
     var scoped = getAnalyticsScopedOrders();
     var active = scoped.filter(function (o) { return o.status !== 'cancelled'; });
     var cancelledCount = scoped.length - active.length;
@@ -1409,10 +1592,46 @@
     renderSimpleBarList('crmRepeatCustomersChart', repeatRows, 'No customer order data yet.');
   }
 
-  // ─── CSV EXPORT ───
-  function exportOrdersCsv() {
+  // ─── CSV EXPORT (CHUNKED PAGINATION — NO 1,000-ROW LIMIT) ───
+  async function exportOrdersCsv() {
     var safeCell = admin().safeCsvCell || function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
-    var list = getFilteredOrders();
+    var sb = admin().getSupabaseClient ? admin().getSupabaseClient() : null;
+    var st = admin().getState ? admin().getState() : null;
+    var list = [];
+
+    if (sb && st && st.schemaReady && st.schemaReady.crm) {
+      var f = getFilterParams();
+      var offset = 0;
+      var batchSize = 500;
+      var totalExpected = Infinity;
+      try {
+        while (offset < totalExpected) {
+          var res = await sb.rpc('get_crm_orders_page', {
+            p_search: f.search,
+            p_date_from: f.dateFrom,
+            p_date_to: f.dateTo,
+            p_status: f.status,
+            p_book_type: f.bookType,
+            p_source: f.source,
+            p_courier: f.courier,
+            p_limit: batchSize,
+            p_offset: offset
+          });
+          if (res.error) throw res.error;
+          var pageData = res.data || {};
+          var rowsBatch = Array.isArray(pageData.rows) ? pageData.rows : [];
+          totalExpected = Number(pageData.total || 0);
+          list = list.concat(rowsBatch);
+          if (rowsBatch.length < batchSize) break;
+          offset += batchSize;
+        }
+      } catch (err) {
+        toast('CSV export failed: ' + ((err && err.message) || 'Unknown error'), 'error');
+        return;
+      }
+    } else {
+      list = getFilteredOrders();
+    }
     var headers = [
       'Order ID', 'Order Date', 'Order Status', 'Customer Name', 'Mobile', 'Email',
       'Delivery Address', 'City', 'State', 'PIN Code',
@@ -1500,10 +1719,14 @@
     ].forEach(function (id) {
       var el = document.getElementById(id);
       if (!el) return;
-      el.addEventListener(id === 'crmOrderSearch' ? 'input' : 'change', function () {
-        crmState.page = 0;
-        renderOrdersTable();
-        if (crmState.subTab === 'analytics') renderAnalytics();
+      var isSearch = id === 'crmOrderSearch';
+      el.addEventListener(isSearch ? 'input' : 'change', function () {
+        if (crmState.searchTimer) clearTimeout(crmState.searchTimer);
+        crmState.searchTimer = setTimeout(async function () {
+          crmState.page = 0;
+          await loadOrders();
+          renderAll();
+        }, isSearch ? 220 : 0);
       });
     });
   }
