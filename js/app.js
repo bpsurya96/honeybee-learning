@@ -14,7 +14,6 @@ let learningProducts = [];
 
 let returnGifts = [];
 let reviewsData = { text: [], photos: [], videos: [] };
-let selectedCandy = 'chocolate';
 let currentLearningType = 'activity';
 let currentCombo = '';
 let currentPrice = '';
@@ -620,7 +619,7 @@ function renderReturnGifts() {
         <ul class="card-items">
           ${g.items.map(item => `<li><span class="check">✓</span>${item}</li>`).join('')}
         </ul>
-        <button class="card-btn"${btnStyle} onclick="openOrderModal('${g.name}','₹${g.price}',${g.hasCandy})">Customise & Order ${btnEmoji}</button>
+        <button class="card-btn"${btnStyle} onclick="openOrderModal('${g.name}','₹${g.price}')">Customise & Order ${btnEmoji}</button>
       </div>
     </div>`;
     }).join('');
@@ -889,7 +888,7 @@ function closeDetailModal() {
 function closeDetailOnBg(e) { if (e.target === document.getElementById('dmodalOverlay')) closeDetailModal(); }
 
 // ─── ORDER MODAL ───
-function openOrderModal(name, price, hasCandy) {
+function openOrderModal(name, price) {
     currentCombo = name; currentPrice = price;
     if (window.HBLTracker) {
         window.HBLTracker.track('personalisation_started', {
@@ -905,8 +904,6 @@ function openOrderModal(name, price, hasCandy) {
     if (mcl) mcl.textContent = name;
     const mp = document.getElementById('modalPrice');
     if (mp) mp.innerHTML = (price || '').replace('₹', '&#8377;');
-    const cg = document.getElementById('candyGroup');
-    if (cg) cg.style.display = hasCandy ? 'block' : 'none';
     const oform = document.getElementById('orderForm');
     if (oform) oform.style.display = 'block';
     const ss = document.getElementById('successScreen');
@@ -930,15 +927,9 @@ function closeOrderModal() {
         document.getElementById('quantity').value = 10;
         document.getElementById('ageGroup').value = '';
         document.getElementById('deliveryDate').value = '';
-        selectCandy('chocolate');
     }, 300);
 }
 function closeModalOnBg(e) { if (e.target === document.getElementById('modalOverlay')) closeOrderModal(); }
-function selectCandy(type) {
-    selectedCandy = type;
-    document.getElementById('candy1').classList.toggle('selected', type === 'chocolate');
-    document.getElementById('candy2').classList.toggle('selected', type === 'chikki');
-}
 function submitOrder() {
     const name = document.getElementById('buyerName').value.trim();
     const phone = document.getElementById('buyerPhone').value.trim();
@@ -949,8 +940,6 @@ function submitOrder() {
     const age = document.getElementById('ageGroup').value;
     const notes = document.getElementById('notes').value.trim();
     const errEl = document.getElementById('formError');
-    const showCandy = document.getElementById('candyGroup').style.display !== 'none';
-    const candyMap = { chocolate: '🍫 Chocolate', chikki: '🍬 Chikki' };
     if (!name || !phone || !child || !qty || !ddate || !addr) { errEl.textContent = '⚠️ Please fill in all required fields marked with *'; errEl.style.display = 'block'; return; }
     if (!/^\d{10}$/.test(phone.replace(/\s/g, ''))) { errEl.textContent = '⚠️ Please enter a valid 10-digit phone number.'; errEl.style.display = 'block'; return; }
     errEl.style.display = 'none';
@@ -962,7 +951,6 @@ function submitOrder() {
 *Quantity:* ${qty}
 *Birthday Child:* ${child}
 *Age Group:* ${age || 'N/A'}
-*Candy:* ${showCandy ? candyMap[selectedCandy] : 'N/A'}
 *Party Date:* ${deliveryFmt}
 
 *My Name:* ${name}
@@ -996,7 +984,6 @@ ${notes ? '\n*Notes:* ' + notes : ''}`;
         Phone: phone,
         ChildName: child,
         AgeGroup: age,
-        Candy: showCandy ? candyMap[selectedCandy] : 'N/A',
         DeliveryDate: deliveryFmt,
         Address: addr,
         Notes: notes

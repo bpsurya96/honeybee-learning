@@ -6,12 +6,10 @@
         "price": 39,
         "mrpLabel": "Under \u20b950",
         "category": "under50",
-        "hasCandy": true,
         "items": [
             "3 A4 B/W personalised activity sheets",
             "Pencil",
             "Eraser",
-            "Chocolate or Chikki",
             "Thank-you card",
             "Neatly packed as a ready-to-gift set"
         ]
@@ -23,12 +21,10 @@
         "price": 49,
         "mrpLabel": "Under \u20b950",
         "category": "under50",
-        "hasCandy": true,
         "items": [
             "3 A4 Colour personalised activity sheets",
             "Pencil",
             "Eraser",
-            "Chocolate or Chikki",
             "Thank-you card",
             "Neatly packed as a ready-to-gift set"
         ]
@@ -40,11 +36,9 @@
         "price": 59,
         "mrpLabel": "Under \u20b975",
         "category": "under50",
-        "hasCandy": true,
         "items": [
             "5 A4 B/W personalised activity sheets",
             "Pencil + eraser + sharpener",
-            "Chocolate",
             "Thank-you card",
             "Neatly packed as a ready-to-gift set"
         ]
@@ -56,11 +50,9 @@
         "price": 69,
         "mrpLabel": "Under \u20b975",
         "category": "under100",
-        "hasCandy": true,
         "items": [
             "5 A4 Colour personalised activity sheets",
             "Pencil + eraser + sharpener",
-            "Chocolate",
             "Thank-you card",
             "Neatly packed as a ready-to-gift set"
         ]
@@ -72,7 +64,6 @@
         "price": 79,
         "mrpLabel": "Under \u20b9100",
         "category": "under100",
-        "hasCandy": false,
         "items": [
             "20-page A5 B/W personalised activity book",
             "Pencil + eraser + sharpener",
@@ -88,7 +79,6 @@
         "price": 99,
         "mrpLabel": "Under \u20b9100",
         "category": "under100",
-        "hasCandy": false,
         "items": [
             "20-page A5 Colour personalised activity book",
             "Pencil + eraser + sharpener",
@@ -104,7 +94,6 @@
         "price": 99,
         "mrpLabel": "Under \u20b9100",
         "category": "under100",
-        "hasCandy": false,
         "items": [
             "24-page A5 B/W personalised activity book",
             "Pencil + eraser + sharpener",
@@ -120,7 +109,6 @@
         "price": 109,
         "mrpLabel": "Under \u20b9100",
         "category": "under100",
-        "hasCandy": false,
         "items": [
             "24-page A5 Colour personalised activity book",
             "Pencil + eraser + sharpener",
@@ -136,11 +124,9 @@
         "price": 125,
         "mrpLabel": "Under \u20b9150",
         "category": "under200",
-        "hasCandy": true,
         "items": [
             "30-page B/W personalised activity book",
             "Pencil + eraser + sharpener + crayons",
-            "Chocolate",
             "Thank-you card",
             "Neatly packed as a ready-to-gift set"
         ]
@@ -152,11 +138,9 @@
         "price": 150,
         "mrpLabel": "Under \u20b9150",
         "category": "under200",
-        "hasCandy": true,
         "items": [
             "30-page Colour personalised activity book",
             "Pencil + eraser + sharpener + crayons",
-            "Chocolate",
             "Thank-you card",
             "Neatly packed as a ready-to-gift set"
         ]
@@ -168,11 +152,9 @@
         "price": 175,
         "mrpLabel": "Under \u20b9200",
         "category": "under200",
-        "hasCandy": true,
         "items": [
             "35-page B/W personalised activity book",
             "Pencil + eraser + sharpener + scale + crayons",
-            "Chocolate",
             "Thank-you card",
             "Neatly packed as a ready-to-gift set"
         ]
@@ -185,11 +167,9 @@
         "mrpLabel": "Best Value",
         "category": "premium",
         "isPremium": true,
-        "hasCandy": true,
         "items": [
             "40-page Colour personalised activity book",
             "Pencil + eraser + sharpener + scale + crayons",
-            "Chocolate",
             "Thank-you card",
             "Neatly packed as a ready-to-gift set"
         ]

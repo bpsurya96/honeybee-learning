@@ -35,7 +35,6 @@ const normalizedActivity = productsActivity.map((p: any) => ({
   link: `product.html?id=${p.id}`,
   waLink: makeWa(p.title, p.price, "Child's name & photo customization enquiry."),
   isGift: false,
-  hasCandy: false,
 }));
 
 const normalizedReusable = productsReusable.map((p: any) => ({
@@ -56,7 +55,6 @@ const normalizedReusable = productsReusable.map((p: any) => ({
   link: `product.html?id=${p.id}`,
   waLink: makeWa(p.title, p.price, "Reusable wipe-clean workbook enquiry."),
   isGift: false,
-  hasCandy: false,
 }));
 
 // 2. Standard Products - 10 items
@@ -78,7 +76,6 @@ const normalizedOther = productsOther.map((p: any) => ({
   link: `product.html?id=${p.id}`,
   waLink: makeWa(p.title, p.price, "Standard learning product enquiry."),
   isGift: false,
-  hasCandy: false,
 }));
 
 // 3. Divine Stories (_stores.json) - 9 items
@@ -100,7 +97,6 @@ const normalizedStories = productsStories.map((p: any) => ({
   link: `product.html?id=${p.id}`,
   waLink: makeWa(p.title, p.price, "Divine moral story book enquiry."),
   isGift: false,
-  hasCandy: false,
 }));
 
 // 4. Return Gifts - 12 items
@@ -123,7 +119,6 @@ const normalizedReturnGifts = returnGifts.map((g: any) => ({
   link: "return-gifts.html",
   waLink: makeWa(g.name, g.price, "Birthday return gifts bulk enquiry."),
   isGift: true,
-  hasCandy: Boolean(g.hasCandy),
 }));
 
 // Combined catalog: 56 items total
@@ -343,7 +338,7 @@ const returnGiftsCount = normalizedReturnGifts.length;
                     <button
                       type="button"
                       class="btn-details"
-                      onclick={`openOrderModal('${p.title.replace(/'/g, "\\'")}', '₹${p.price}', ${Boolean((p as any).hasCandy)})`}
+                      onclick={`openOrderModal('${p.title.replace(/'/g, "\\'")}', '₹${p.price}')`}
                       aria-label={`Customise and order ${p.title}`}
                       style="cursor: pointer; border: 1.5px solid #f4a227; font-family: inherit;"
                     >
@@ -431,15 +426,6 @@ const returnGiftsCount = normalizedReturnGifts.length;
             <div class="form-group">
               <label for="quantity">Quantity (sets) *</label>
               <input type="number" id="quantity" min="10" value="10">
-            </div>
-          </div>
-
-          <div id="candyGroup" class="form-group" style="display:none;">
-            <label>Candy Preference</label>
-            <div class="candy-choice">
-              <button type="button" class="candy-btn selected" id="candy1" onclick="selectCandy('chocolate')">🍫
-                Chocolate</button>
-              <button type="button" class="candy-btn" id="candy2" onclick="selectCandy('chikki')">🍬 Chikki</button>
             </div>
           </div>
 
@@ -1303,9 +1289,8 @@ const returnGiftsCount = normalizedReturnGifts.length;
     // --- Return Gifts Order Modal Logic ---
     let currentCombo = '';
     let currentPrice = '';
-    let selectedCandy = 'chocolate';
 
-    function openOrderModal(name, price, hasCandy) {
+    function openOrderModal(name, price) {
       currentCombo = name;
       currentPrice = price;
       if (window.HBLTracker) {
@@ -1319,7 +1304,6 @@ const returnGiftsCount = normalizedReturnGifts.length;
       document.getElementById('modalCombo').textContent = name;
       document.getElementById('modalComboLabel').textContent = name;
       document.getElementById('modalPrice').innerHTML = (price || '').replace('₹', '&#8377;');
-      document.getElementById('candyGroup').style.display = hasCandy ? 'block' : 'none';
       document.getElementById('orderForm').style.display = 'block';
       document.getElementById('successScreen').style.display = 'none';
       document.getElementById('formError').style.display = 'none';
@@ -1345,18 +1329,11 @@ const returnGiftsCount = normalizedReturnGifts.length;
         document.getElementById('quantity').value = 10;
         document.getElementById('ageGroup').value = '';
         document.getElementById('deliveryDate').value = '';
-        selectCandy('chocolate');
       }, 300);
     }
 
     function closeModalOnBg(e) {
       if (e.target === document.getElementById('modalOverlay')) closeOrderModal();
-    }
-
-    function selectCandy(type) {
-      selectedCandy = type;
-      document.getElementById('candy1').classList.toggle('selected', type === 'chocolate');
-      document.getElementById('candy2').classList.toggle('selected', type === 'chikki');
     }
 
     function submitOrder() {
@@ -1369,8 +1346,6 @@ const returnGiftsCount = normalizedReturnGifts.length;
       const age = document.getElementById('ageGroup').value;
       const notes = document.getElementById('notes').value.trim();
       const errEl = document.getElementById('formError');
-      const showCandy = document.getElementById('candyGroup').style.display !== 'none';
-      const candyMap = { chocolate: '🍫 Chocolate', chikki: '🍬 Chikki' };
 
       if (!name || !phone || !child || !qty || !ddate || !addr) {
         errEl.textContent = '⚠️ Please fill in all required fields marked with *';
@@ -1393,7 +1368,6 @@ const returnGiftsCount = normalizedReturnGifts.length;
 *Quantity:* ${qty}
 *Birthday Child:* ${child}
 *Age Group:* ${age || 'N/A'}
-*Candy:* ${showCandy ? candyMap[selectedCandy] : 'N/A'}
 *Party Date:* ${deliveryFmt}
 
 *My Name:* ${name}
@@ -1427,7 +1401,6 @@ ${notes ? '\n*Notes:* ' + notes : ''}`;
         Phone: phone,
         ChildName: child,
         AgeGroup: age,
-        Candy: showCandy ? candyMap[selectedCandy] : 'N/A',
         PartyDate: deliveryFmt,
         Address: addr,
         Notes: notes
@@ -1460,7 +1433,6 @@ ${notes ? '\n*Notes:* ' + notes : ''}`;
     window.openOrderModal = openOrderModal;
     window.closeOrderModal = closeOrderModal;
     window.closeModalOnBg = closeModalOnBg;
-    window.selectCandy = selectCandy;
     window.submitOrder = submitOrder;
 
     (function () {

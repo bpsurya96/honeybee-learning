@@ -2713,35 +2713,6 @@ section {
   gap: 12px;
 }
 
-.candy-choice {
-  display: flex;
-  gap: 7px;
-  flex-wrap: wrap;
-}
-
-.candy-btn {
-  flex: 1;
-  min-width: 76px;
-  padding: 8px;
-  border: 2px solid var(--green-pale);
-  border-radius: var(--radius-sm);
-  background: var(--cream);
-  cursor: pointer;
-  font-family: 'Nunito', sans-serif;
-  font-weight: 700;
-  font-size: 0.83rem;
-  text-align: center;
-  transition: all 0.2s;
-  color: var(--text-soft);
-}
-
-.candy-btn.selected,
-.candy-btn:hover {
-  border-color: var(--orange);
-  background: #fff8ee;
-  color: var(--brown);
-}
-
 .order-summary-box {
   background: var(--green-pale);
   border-radius: 14px;

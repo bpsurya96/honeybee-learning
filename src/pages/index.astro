@@ -281,7 +281,7 @@ const ageGuides = [
           <div class="hcs-tag">🎁 Birthday Return Gifts</div>
           <h2 class="hcs-headline">Perfect Return Gifts<br><span class="hcs-accent">Starting ₹39!</span></h2>
           <p class="hcs-body">Give something <strong>meaningful</strong> instead of plastic toys! Our birthday return
-            gift combos come with personalised books, stickers &amp; candy — packed and ready for every child!</p>
+            gift combos come with personalised books, stationery &amp; thank-you cards — packed and ready for every child!</p>
           <div class="hcs-trust-row">
             <span>✅ From ₹39</span>
             <span>✅ Pan-India Delivery</span>
@@ -595,7 +595,7 @@ const ageGuides = [
               <button
                 type="button"
                 class="scard-btn"
-                onclick={`openOrderModal('${g.name.replace(/'/g, "\'")}', '₹${g.price}', ${Boolean(g.hasCandy)})`}
+                onclick={`openOrderModal('${g.name.replace(/'/g, "\\'")}', '₹${g.price}')`}
                 style="cursor: pointer; width: 100%; border: none; font-family: inherit;"
               >
                 Customise &amp; Order 🎁
@@ -794,15 +794,6 @@ const ageGuides = [
             <div class="form-group">
               <label for="quantity">Quantity (sets) *</label>
               <input type="number" id="quantity" min="10" value="10">
-            </div>
-          </div>
-
-          <div id="candyGroup" class="form-group" style="display:none;">
-            <label>Candy Preference</label>
-            <div class="candy-choice">
-              <button type="button" class="candy-btn selected" id="candy1" onclick="selectCandy('chocolate')">🍫
-                Chocolate</button>
-              <button type="button" class="candy-btn" id="candy2" onclick="selectCandy('chikki')">🍬 Chikki</button>
             </div>
           </div>
 

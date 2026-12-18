@@ -257,7 +257,7 @@ const extraStylesheets: string[] = [];
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     "name": "Birthday Return Gift Packs — HoneyBee Learning",
-    "description": "Personalised birthday return gift packs for kids, starting ₹39. Activity sheets, books, stationery & chocolate combos. Pan-India delivery.",
+    "description": "Personalised birthday return gift packs for kids, starting ₹39. Activity sheets, books & stationery combos. Pan-India delivery.",
     "url": "https://honeybeelearning.co/return-gifts.html",
     "provider": {
       "@type": "LocalBusiness",
@@ -306,7 +306,7 @@ const extraStylesheets: string[] = [];
       <p class="rg-hero-desc">
         Personalised activity packs that kids love — and parents feel proud to give.
         Ready-to-gift sets starting at just <strong>₹39 per pack</strong>,
-        packed with learning, stationery &amp; a little sweetness. 🍫
+        packed with learning, stationery &amp; a personalised thank-you card.
       </p>
       <div class="rg-hero-btns">
         <a href="#rg-packs" class="btn-primary">View All Packs ↓</a>
@@ -534,7 +534,6 @@ const extraStylesheets: string[] = [];
             <th>Type</th>
             <th>Stationery</th>
             <th>Crayon Set</th>
-            <th>Candy</th>
             <th>Thank-You Card</th>
             <th>Price</th>
           </tr>
@@ -577,7 +576,6 @@ const extraStylesheets: string[] = [];
         <div class="rg-m-legend-items">
           <span><span class="rg-leg-icon">✏️</span> Stationery</span>
           <span><span class="rg-leg-icon">🖍️</span> 10 Crayons</span>
-          <span><span class="rg-leg-icon">🍫</span> Candy</span>
           <span><span class="rg-leg-icon">💌</span> Thank-You Card</span>
           <span><span class="rg-leg-icon">📏</span> Scale</span>
         </div>
@@ -707,18 +705,6 @@ const extraStylesheets: string[] = [];
 
       <div class="faq-item">
         <button class="faq-question" onclick="rgFaqToggle(this)" aria-expanded="false">
-          Can I choose chocolate or chikki for packs that include candy?
-          <span class="faq-icon">+</span>
-        </button>
-        <div class="faq-answer">
-          <p>Yes! For packs marked "Candy: Yes", you can choose between <strong>🍫 Chocolate</strong> or <strong>🍬
-              Chikki</strong>. You can also choose different options for different sets in the same order. Just let us
-            know!</p>
-        </div>
-      </div>
-
-      <div class="faq-item">
-        <button class="faq-question" onclick="rgFaqToggle(this)" aria-expanded="false">
           How do I pay?
           <span class="faq-icon">+</span>
         </button>
@@ -789,15 +775,6 @@ const extraStylesheets: string[] = [];
             <div class="form-group">
               <label for="quantity">Quantity (sets) *</label>
               <input type="number" id="quantity" min="10" value="10">
-            </div>
-          </div>
-
-          <div id="candyGroup" class="form-group" style="display:none;">
-            <label>Candy Preference</label>
-            <div class="candy-choice">
-              <button type="button" class="candy-btn selected" id="candy1" onclick="selectCandy('chocolate')">🍫
-                Chocolate</button>
-              <button type="button" class="candy-btn" id="candy2" onclick="selectCandy('chikki')">🍬 Chikki</button>
             </div>
           </div>
 
@@ -876,7 +853,6 @@ const extraStylesheets: string[] = [];
     // ─── LOAD & RENDER GIFT PACKS ───
     let currentFilter = 'all';
     let allGifts = [];
-    let selectedCandy = 'chocolate';
     let currentCombo = '';
     let currentPrice = '';
 
@@ -941,7 +917,6 @@ const extraStylesheets: string[] = [];
           statText = statText.split(' + ').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' + ');
         }
 
-        const candy = g.hasCandy ? '<td class="rg-table-check">&#10003;</td>' : '<td class="rg-table-cross">&#10007;</td>';
         const thankyou = g.items.some(i => i.toLowerCase().includes('thank-you card')) ? '<td class="rg-table-check">&#10003;</td>' : '<td class="rg-table-cross">&#10007;</td>';
 
         const priceStyle = isPremium ? ' style="color:var(--orange)"' : '';
@@ -954,7 +929,6 @@ const extraStylesheets: string[] = [];
         <td>${type}</td>
         <td>${statText}</td>
         ${crayon}
-        ${candy}
         ${thankyou}
         ${price}
       </tr>
@@ -989,7 +963,7 @@ const extraStylesheets: string[] = [];
         <ul class="card-items">
           ${g.items.map(item => `<li><span class="check">✓</span>${item}</li>`).join('')}
         </ul>
-        <button class="card-btn"${btnStyle} onclick="openOrderModal('${g.name.replace(/'/g, "\\'")}','₹${g.price}',${g.hasCandy})">Customise &amp; Order ${btnEmoji}</button>
+        <button class="card-btn"${btnStyle} onclick="openOrderModal('${g.name.replace(/'/g, "\\'")}','₹${g.price}')">Customise &amp; Order ${btnEmoji}</button>
       </div>
     </div>`;
       }).join('');
@@ -1066,9 +1040,6 @@ const extraStylesheets: string[] = [];
         if (lowerItems.some(i => i.includes('crayon'))) {
           goodies.push('<span title="10-Crayon Set">🖍️</span>');
         }
-        if (g.hasCandy) {
-          goodies.push('<span title="Chocolate or Chikki">🍫</span>');
-        }
         if (lowerItems.some(i => i.includes('thank-you card'))) {
           goodies.push('<span title="Thank-You Card">💌</span>');
         }
@@ -1088,7 +1059,7 @@ const extraStylesheets: string[] = [];
               <div class="rg-m-goodies">${goodies.join('')}</div>
             </td>
             <td style="text-align: center;">
-              <button type="button" class="${btnClass}" onclick="openOrderModal('${g.name.replace(/'/g, "\\'")}','₹${g.price}',${g.hasCandy})" aria-label="Order ${g.name}">
+              <button type="button" class="${btnClass}" onclick="openOrderModal('${g.name.replace(/'/g, "\\'")}','₹${g.price}')" aria-label="Order ${g.name}">
                 ${btnLabel} <span>›</span>
               </button>
             </td>
@@ -1105,7 +1076,7 @@ const extraStylesheets: string[] = [];
     }
 
     // ─── ORDER MODAL ───
-    function openOrderModal(name, price, hasCandy) {
+    function openOrderModal(name, price) {
       currentCombo = name;
       currentPrice = price;
       if (window.HBLTracker) {
@@ -1119,7 +1090,6 @@ const extraStylesheets: string[] = [];
       document.getElementById('modalCombo').textContent = name;
       document.getElementById('modalComboLabel').textContent = name;
       document.getElementById('modalPrice').innerHTML = (price || '').replace('₹', '&#8377;');
-      document.getElementById('candyGroup').style.display = hasCandy ? 'block' : 'none';
       document.getElementById('orderForm').style.display = 'block';
       document.getElementById('successScreen').style.display = 'none';
       document.getElementById('formError').style.display = 'none';
@@ -1145,18 +1115,11 @@ const extraStylesheets: string[] = [];
         document.getElementById('quantity').value = 10;
         document.getElementById('ageGroup').value = '';
         document.getElementById('deliveryDate').value = '';
-        selectCandy('chocolate');
       }, 300);
     }
 
     function closeModalOnBg(e) {
       if (e.target === document.getElementById('modalOverlay')) closeOrderModal();
-    }
-
-    function selectCandy(type) {
-      selectedCandy = type;
-      document.getElementById('candy1').classList.toggle('selected', type === 'chocolate');
-      document.getElementById('candy2').classList.toggle('selected', type === 'chikki');
     }
 
     function submitOrder() {
@@ -1169,8 +1132,6 @@ const extraStylesheets: string[] = [];
       const age = document.getElementById('ageGroup').value;
       const notes = document.getElementById('notes').value.trim();
       const errEl = document.getElementById('formError');
-      const showCandy = document.getElementById('candyGroup').style.display !== 'none';
-      const candyMap = { chocolate: '🍫 Chocolate', chikki: '🍬 Chikki' };
 
       if (!name || !phone || !child || !qty || !ddate || !addr) {
         errEl.textContent = '⚠️ Please fill in all required fields marked with *';
@@ -1193,7 +1154,6 @@ const extraStylesheets: string[] = [];
 *Quantity:* ${qty}
 *Birthday Child:* ${child}
 *Age Group:* ${age || 'N/A'}
-*Candy:* ${showCandy ? candyMap[selectedCandy] : 'N/A'}
 *Party Date:* ${deliveryFmt}
 
 *My Name:* ${name}
@@ -1227,7 +1187,6 @@ ${notes ? '\n*Notes:* ' + notes : ''}`;
         Phone: phone,
         ChildName: child,
         AgeGroup: age,
-        Candy: showCandy ? candyMap[selectedCandy] : 'N/A',
         PartyDate: deliveryFmt,
         Address: addr,
         Notes: notes

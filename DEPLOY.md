@@ -67,7 +67,6 @@ Edit `data/return-gifts.json` — each combo has:
 - `name`, `emoji`, `price` — display info
 - `items` — list of what's included
 - `category` — filter category (under50, under100, under200, premium)
-- `hasCandy` — whether candy preference is shown in order form
 
 ### Add/Edit Customer Reviews
 Edit `data/reviews.json`:
