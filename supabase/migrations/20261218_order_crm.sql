@@ -1042,3 +1042,7 @@ GRANT EXECUTE ON FUNCTION public.update_crm_order_status(UUID, TEXT, TEXT, JSONB
 
 REVOKE ALL ON FUNCTION public.delete_crm_order(UUID) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.delete_crm_order(UUID) TO authenticated, service_role;
+
+-- 13. Defense-in-depth table grants for new CRM tables
+REVOKE ALL ON TABLE public.hbl_order_items, public.hbl_order_shipping, public.hbl_order_status_history FROM PUBLIC, anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.hbl_order_items, public.hbl_order_shipping, public.hbl_order_status_history TO authenticated, service_role;
