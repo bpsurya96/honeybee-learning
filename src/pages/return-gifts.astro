@@ -251,6 +251,242 @@ const extraStylesheets: string[] = [];
         border-radius: 8px;
       }
     }
+
+    /* ─── SIMPLE BUDGET CALCULATOR ─── */
+    .rg-calc {
+      max-width: 760px;
+      margin: 0 auto 30px;
+      background: var(--cream, #fffdf5);
+      border: 2px solid var(--green-pale, #e8f5d8);
+      border-radius: var(--radius, 20px);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card, 0 4px 20px rgba(0, 0, 0, 0.08));
+      font-family: 'Nunito', sans-serif;
+    }
+    .rg-calc-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      margin-bottom: 14px;
+    }
+    .rg-calc-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.15rem;
+      color: var(--green, #3d6b24);
+      margin: 0;
+    }
+    .rg-calc-sub {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-soft, #595959);
+      margin: 0;
+    }
+    .rg-calc-inputs {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .rg-calc-field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--brown, #6b3a1f);
+      margin-bottom: 5px;
+      letter-spacing: 0.2px;
+    }
+    .rg-calc-input-wrap {
+      display: flex;
+      align-items: center;
+      background: #ffffff;
+      border: 2px solid rgba(61, 107, 36, 0.2);
+      border-radius: var(--radius-sm, 12px);
+      padding: 0 12px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .rg-calc-input-wrap:focus-within {
+      border-color: var(--green, #3d6b24);
+      box-shadow: 0 0 0 3px rgba(61, 107, 36, 0.12);
+    }
+    .rg-calc-prefix {
+      font-weight: 800;
+      color: var(--green, #3d6b24);
+      font-size: 0.98rem;
+      margin-right: 6px;
+      user-select: none;
+    }
+    .rg-calc-input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      padding: 10px 0;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text, #2a2a2a);
+    }
+    .rg-calc-input::placeholder {
+      color: #a0a0a0;
+      font-weight: 700;
+    }
+    .rg-calc-presets {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .rg-calc-presets-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-soft, #595959);
+      margin-right: 2px;
+    }
+    .rg-calc-chip {
+      border: 1.5px solid rgba(61, 107, 36, 0.22);
+      background: #ffffff;
+      color: var(--green-dark, #2a4c17);
+      border-radius: 50px;
+      padding: 4px 11px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .rg-calc-chip:hover,
+    .rg-calc-chip.active {
+      background: var(--green, #3d6b24);
+      border-color: var(--green, #3d6b24);
+      color: #ffffff;
+    }
+    .rg-calc-result {
+      background: #ffffff;
+      border: 1.5px solid var(--green-pale, #e8f5d8);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .rg-calc-empty {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-soft, #595959);
+      text-align: center;
+      padding: 4px 0;
+    }
+    .rg-calc-status {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--green-dark, #2a4c17);
+      margin-bottom: 8px;
+    }
+    .rg-calc-status.warn {
+      color: var(--brown, #6b3a1f);
+    }
+    .rg-calc-picks {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+    .rg-calc-pick {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--green-pale, #e8f5d8);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .rg-calc-pick.premium {
+      background: var(--honey-pale, #fff8e1);
+      border: 1px solid rgba(255, 179, 0, 0.35);
+    }
+    .rg-calc-pick-info {
+      min-width: 0;
+    }
+    .rg-calc-pick-name {
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: var(--text, #2a2a2a);
+      line-height: 1.25;
+    }
+    .rg-calc-pick-meta {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-soft, #595959);
+      margin-top: 2px;
+    }
+    .rg-calc-pick-total {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--green-dark, #2a4c17);
+      margin-top: 3px;
+    }
+    .rg-calc-pick.premium .rg-calc-pick-total {
+      color: var(--brown, #6b3a1f);
+    }
+    .rg-calc-pick-btn {
+      flex-shrink: 0;
+      border: none;
+      border-radius: 50px;
+      background: var(--green, #3d6b24);
+      color: #ffffff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 8px 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .rg-calc-pick-btn:hover {
+      background: var(--green-dark, #2a4c17);
+      transform: translateY(-1px);
+    }
+    .rg-calc-pick.premium .rg-calc-pick-btn {
+      background: var(--brown, #6b3a1f);
+    }
+    .rg-calc-note {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-soft, #595959);
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+    }
+    .rg-calc-next-link {
+      border: none;
+      background: none;
+      padding: 0;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--green, #3d6b24);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    @media (max-width: 560px) {
+      .rg-calc {
+        padding: 16px 14px;
+        margin-bottom: 22px;
+      }
+      .rg-calc-inputs {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .rg-calc-pick {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .rg-calc-pick-btn {
+        width: 100%;
+        text-align: center;
+      }
+    }
   </style>
     <script is:inline type="application/ld+json">
   {
@@ -500,6 +736,41 @@ const extraStylesheets: string[] = [];
     <div class="section-title">Birthday Return Gift Packs</div>
     <p class="section-sub">12 ready-to-gift combos — personalised, packed, and perfect for every budget. Minimum order:
       10 sets.</p>
+
+    <!-- Simple Budget Calculator -->
+    <div class="rg-calc" id="rgBudgetCalc" aria-label="Return gift budget calculator">
+      <div class="rg-calc-head">
+        <h3 class="rg-calc-title">🧮 Quick Budget Calculator</h3>
+        <p class="rg-calc-sub">Enter your budget per child to find the best pack</p>
+      </div>
+      <div class="rg-calc-inputs">
+        <div class="rg-calc-field">
+          <label for="rgCalcBudget">Budget per child</label>
+          <div class="rg-calc-input-wrap">
+            <span class="rg-calc-prefix" aria-hidden="true">₹</span>
+            <input type="number" id="rgCalcBudget" class="rg-calc-input" inputmode="numeric" min="1" step="1"
+              placeholder="e.g. 100" oninput="updateBudgetCalc()">
+          </div>
+        </div>
+        <div class="rg-calc-field">
+          <label for="rgCalcQty">No. of kids</label>
+          <div class="rg-calc-input-wrap">
+            <input type="number" id="rgCalcQty" class="rg-calc-input" inputmode="numeric" min="1" step="1"
+              value="10" placeholder="10" oninput="updateBudgetCalc()">
+          </div>
+        </div>
+      </div>
+      <div class="rg-calc-presets" aria-label="Quick budget presets">
+        <span class="rg-calc-presets-label">Try:</span>
+        <button type="button" class="rg-calc-chip" data-budget="50" onclick="setCalcBudget(50)">₹50</button>
+        <button type="button" class="rg-calc-chip" data-budget="100" onclick="setCalcBudget(100)">₹100</button>
+        <button type="button" class="rg-calc-chip" data-budget="150" onclick="setCalcBudget(150)">₹150</button>
+        <button type="button" class="rg-calc-chip" data-budget="200" onclick="setCalcBudget(200)">₹200</button>
+      </div>
+      <div class="rg-calc-result" id="rgCalcResult" aria-live="polite">
+        <div class="rg-calc-empty">Packs start at <strong>₹39</strong> and go up to <strong>₹250</strong> per child. Enter an amount above for an instant suggestion.</div>
+      </div>
+    </div>
 
     <div class="filter-bar" id="rgFilterBar">
       <button class="filter-btn active" data-filter="all" onclick="rgFilter(this)">All Combos</button>
@@ -863,6 +1134,7 @@ const extraStylesheets: string[] = [];
         renderGifts();
         if (typeof renderTable === "function") renderTable();
         if (typeof renderMobileMatrix === "function") renderMobileMatrix();
+        if (typeof updateBudgetCalc === "function") updateBudgetCalc();
       } catch (e) {
         document.getElementById('rgGrid').innerHTML =
           '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text-soft);"><span style="font-size:2rem;display:block;margin-bottom:10px;">⚠️</span>Could not load gift packs. <a href="https://wa.me/918883624873" style="color:var(--green);font-weight:800;">WhatsApp us</a> to order.</div>';
@@ -1075,8 +1347,107 @@ const extraStylesheets: string[] = [];
       renderGifts();
     }
 
+    // ─── SIMPLE BUDGET CALCULATOR ───
+    function setCalcBudget(amount) {
+      const input = document.getElementById('rgCalcBudget');
+      if (!input) return;
+      input.value = amount;
+      updateBudgetCalc();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[ch]));
+    }
+
+    function updateBudgetCalc() {
+      const budgetInput = document.getElementById('rgCalcBudget');
+      const qtyInput = document.getElementById('rgCalcQty');
+      const resultEl = document.getElementById('rgCalcResult');
+      if (!budgetInput || !qtyInput || !resultEl) return;
+
+      const rawBudget = budgetInput.value.trim();
+      const budget = parseFloat(rawBudget);
+
+      // Sync quick-preset active state
+      document.querySelectorAll('.rg-calc-chip').forEach(chip => {
+        chip.classList.toggle('active', rawBudget !== '' && Number(chip.dataset.budget) === budget);
+      });
+
+      if (!rawBudget || isNaN(budget) || budget <= 0) {
+        resultEl.innerHTML = '<div class="rg-calc-empty">Packs start at <strong>₹39</strong> and go up to <strong>₹250</strong> per child. Enter an amount above for an instant suggestion.</div>';
+        return;
+      }
+
+      if (!allGifts.length) {
+        resultEl.innerHTML = '<div class="rg-calc-empty">Loading gift packs...</div>';
+        return;
+      }
+
+      const rawQty = parseInt(qtyInput.value, 10);
+      const qty = !isNaN(rawQty) && rawQty > 0 ? rawQty : 10;
+      const belowMin = !isNaN(rawQty) && rawQty > 0 && rawQty < 10;
+      const orderQty = Math.max(10, qty);
+
+      const sorted = [...allGifts].sort((a, b) => a.price - b.price);
+      const minPrice = sorted[0].price;
+      const affordable = sorted.filter(g => g.price <= budget);
+
+      let statusHtml = '';
+      let picks = [];
+      let nextPack = null;
+
+      if (!affordable.length) {
+        picks = sorted.filter(g => g.price === minPrice);
+        statusHtml = `<div class="rg-calc-status warn">Our packs start at ₹${minPrice}/child — closest option:</div>`;
+      } else {
+        const bestPrice = affordable[affordable.length - 1].price;
+        picks = affordable.filter(g => g.price === bestPrice);
+        const save = Math.round(budget - bestPrice);
+        statusHtml = `<div class="rg-calc-status">✅ Best match${picks.length > 1 ? 'es' : ''} within ₹${Math.round(budget)}/child${save > 0 ? ` (saves ₹${save}/child)` : ' (exact match!)'}</div>`;
+        nextPack = sorted.find(g => g.price > bestPrice) || null;
+      }
+
+      const picksHtml = picks.map(g => {
+        const shortName = escapeHtml(g.name.replace('HoneyBee ', ''));
+        const safeNameAttr = g.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const firstItem = escapeHtml(g.items[0] || '');
+        const total = (g.price * orderQty).toLocaleString('en-IN');
+        const totalLabel = belowMin
+          ? `₹${total} for 10 sets (min. order)`
+          : `Est. total: ₹${total} (${orderQty} kids)`;
+        return `
+          <div class="rg-calc-pick${g.isPremium ? ' premium' : ''}">
+            <div class="rg-calc-pick-info">
+              <div class="rg-calc-pick-name">${escapeHtml(g.emoji)} ${shortName} — ₹${g.price}</div>
+              <div class="rg-calc-pick-meta">${firstItem}</div>
+              <div class="rg-calc-pick-total">${totalLabel}</div>
+            </div>
+            <button type="button" class="rg-calc-pick-btn" onclick="openOrderModal('${safeNameAttr}','₹${g.price}',${orderQty})">Order Pack →</button>
+          </div>`;
+      }).join('');
+
+      let noteHtml = '';
+      if (nextPack) {
+        const diff = Math.round(nextPack.price - budget);
+        const nextShort = escapeHtml(nextPack.name.replace('HoneyBee ', ''));
+        const nextSafeAttr = nextPack.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+        const prefix = diff <= 25 ? `💡 Just <strong>₹${diff}</strong> more/child unlocks` : `💡 Next pack up (+₹${diff}/child):`;
+        noteHtml = `<div class="rg-calc-note">${prefix} <button type="button" class="rg-calc-next-link" onclick="openOrderModal('${nextSafeAttr}','₹${nextPack.price}',${orderQty})">${escapeHtml(nextPack.emoji)} ${nextShort} (₹${nextPack.price})</button></div>`;
+      } else if (belowMin) {
+        noteHtml = `<div class="rg-calc-note">ℹ️ Minimum order is <strong>10 sets</strong> per pack.</div>`;
+      }
+
+      resultEl.innerHTML = `${statusHtml}<div class="rg-calc-picks">${picksHtml}</div>${noteHtml}`;
+    }
+
     // ─── ORDER MODAL ───
-    function openOrderModal(name, price) {
+    function openOrderModal(name, price, qty) {
       currentCombo = name;
       currentPrice = price;
       if (window.HBLTracker) {
@@ -1090,6 +1461,8 @@ const extraStylesheets: string[] = [];
       document.getElementById('modalCombo').textContent = name;
       document.getElementById('modalComboLabel').textContent = name;
       document.getElementById('modalPrice').innerHTML = (price || '').replace('₹', '&#8377;');
+      const qtyEl = document.getElementById('quantity');
+      if (qtyEl) qtyEl.value = qty ? Math.max(10, parseInt(qty, 10) || 10) : 10;
       document.getElementById('orderForm').style.display = 'block';
       document.getElementById('successScreen').style.display = 'none';
       document.getElementById('formError').style.display = 'none';
