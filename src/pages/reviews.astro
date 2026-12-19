@@ -1305,6 +1305,31 @@ const totalCount = textReviews.length + videoReviews.length + photoReviews.lengt
         padding: 24px 18px;
       }
     }
+
+    /* Prevent global section padding (css/style.css & css/responsive.css) from adding huge gaps on laptop/extended screens */
+    @media (min-width: 641px) {
+      .rev-content-wrapper {
+        padding: 28px 24px 64px;
+      }
+      .rev-content-wrapper > section {
+        padding: 0;
+      }
+      .section-block,
+      .faq-accordion-box,
+      .trust-strip-box {
+        margin-bottom: 44px;
+      }
+    }
+
+    @media (min-width: 1440px) {
+      .breadcrumb,
+      .rev-content-wrapper {
+        max-width: 1380px;
+      }
+      .stats-card-bar {
+        max-width: 1120px;
+      }
+    }
   </style>
   </Fragment>
 
@@ -1360,82 +1385,6 @@ const totalCount = textReviews.length + videoReviews.length + photoReviews.lengt
 
   <!-- MAIN REVIEWS CONTAINER -->
   <main class="rev-content-wrapper">
-
-    <!-- ═══ 1. FEATURED INSTAGRAM REEL (NATIVE HIGH-PERFORMANCE VIDEO) ═══ -->
-    <section class="reel-highlight-box" id="reelSection" data-category="activity divine">
-      <div class="reel-highlight-grid">
-        <!-- Smartphone frame playing MP4 natively -->
-        <div>
-          <div class="smartphone-frame" id="smartphoneFrame">
-            <!-- Native HTML5 Video Player -->
-            <video 
-              id="instaReelPlayer"
-              class="smartphone-video"
-              poster="/reviews/videos/honeybee_reel_poster.jpg" 
-              controls 
-              playsinline 
-              preload="metadata"
-              title="HoneyBee Learning Customer Video Reel">
-              <source src="/reviews/videos/honeybee_reel.mp4" type="video/mp4">
-              Your browser does not support HTML5 video.
-            </video>
-
-            <!-- Centered Glowing Play Button Overlay -->
-            <div class="reel-play-overlay" id="reelPlayOverlay" title="Click to watch unboxing with sound">
-              <div class="reel-big-play-btn">
-                <svg viewBox="0 0 24 24" width="34" height="34" fill="white">
-                  <path d="M8 5v14l11-7z"/>
-                </svg>
-              </div>
-              <span class="reel-play-hint">Tap to Play Unboxing Video 🎬</span>
-            </div>
-
-            <div class="phone-verified-tag">
-              <span>🐝</span> Verified Reel
-            </div>
-          </div>
-        </div>
-
-        <!-- Reel information -->
-        <div class="reel-content-side">
-          <div class="reel-header-badge">
-            <span>🎥</span> Direct HD Video Playback
-          </div>
-          <h2 class="reel-box-title">Watch Kids Unboxing Their Personalised Books! ✨</h2>
-          <p class="reel-box-p">
-            Press play to watch this real video reel directly on this page without opening external apps or signing in! See the pure joy as children discover their names woven into every activity page.
-          </p>
-
-          <div class="reel-points-grid">
-            <div class="point-card">
-              <span>✍️</span> Child's Name Printed
-            </div>
-            <div class="point-card">
-              <span>🧠</span> Boosts Focus &amp; Reading
-            </div>
-            <div class="point-card">
-              <span>🎁</span> Memorable Keepsake
-            </div>
-            <div class="point-card">
-              <span>📦</span> Handcrafted in Chennai
-            </div>
-          </div>
-
-          <!-- Featured Instagram Milestones -->
-          <div class="reels-milestones-box">
-            <div class="reels-milestones-title">⭐ Featured Instagram Milestones &amp; Unboxings</div>
-            <div class="reels-milestones-grid">
-              {instaReels.map((reel) => (
-                <a href={reel.url} target="_blank" rel="noopener" class="reel-mini-link" title={reel.caption}>
-                  <span>📸 {reel.caption}</span>
-                  <span style="color:#fbbf24;">↗</span>
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <!-- ═══ 2. UNIFIED FILTER TOOLBAR (MATCHING PRODUCT PAGE DESIGN) ═══ -->
     <div class="review-filter-toolbar" aria-label="Review Filter Toolbar">

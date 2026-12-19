@@ -77,14 +77,13 @@ async function loadLeaderboard() {
         top5 = rpcRes.data.map(r => ({
           name: r.masked_name,
           points: r.points,
-          total_orders: r.total_orders,
           isMasked: true
         }));
       } else if (isMissingRpcError(rpcRes.error)) {
         // Legacy fallback only when RPC has not been installed yet
         const { data, error } = await supabaseClient
           .from('bee_points_customers')
-          .select('name, points, total_orders')
+          .select('name, points')
           .order('points', { ascending: false })
           .limit(5);
         if (error) throw error;
@@ -107,7 +106,6 @@ async function loadLeaderboard() {
         <span class="bp-leader-medal">${medals[i]}</span>
         <div class="bp-leader-info">
           <div class="bp-leader-name">${c.isMasked ? escapeHtml(c.name) : escapeHtml(maskName(c.name))}</div>
-          <div class="bp-leader-orders">${Number(c.total_orders || 0)} orders</div>
         </div>
         <div class="bp-leader-pts" style="color:${colors[i]}">${Number(c.points).toLocaleString('en-IN')} <span style="font-size:0.75rem;opacity:0.7;">pts</span></div>
       </div>
