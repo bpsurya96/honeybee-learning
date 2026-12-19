@@ -1,11 +1,86 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import returnGiftsData from "../../data/return-gifts.json";
 
-const title = "Birthday Return Gift Packs — HoneyBee Learning | From ₹39 · Pan-India Delivery";
-const description = "Shop HoneyBee Learning";
-const canonicalUrl = "https://honeybeelearning.co/return-gifts.html";
+const title = "Birthday Return Gift Packs for Kids — HoneyBee Learning | Under ₹50, ₹100 & ₹200";
+const description = "Order personalised birthday return gift packs for kids starting at ₹39 (12 combos up to ₹250). Activity sheets, books & stationery sets with thank-you cards. MOQ 10 sets, Chennai & Pan-India delivery.";
+const canonicalUrl = "https://honeybeelearning.co.in/return-gifts.html";
 const activeNav = "return-gifts.html";
 const extraStylesheets: string[] = [];
+
+const returnGiftsSchema = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "Birthday Return Gift Packs for Kids — HoneyBee Learning",
+  "description": description,
+  "url": canonicalUrl,
+  "provider": {
+    "@type": "LocalBusiness",
+    "name": "HoneyBee Learning",
+    "url": "https://honeybeelearning.co.in/",
+    "telephone": "+918883624873",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Medavakkam",
+      "addressLocality": "Chennai",
+      "addressRegion": "Tamil Nadu",
+      "postalCode": "600100",
+      "addressCountry": "IN"
+    }
+  },
+  "mainEntity": {
+    "@type": "ItemList",
+    "numberOfItems": returnGiftsData.length,
+    "itemListElement": returnGiftsData.map((gift: any, idx: number) => ({
+      "@type": "ListItem",
+      "position": idx + 1,
+      "item": {
+        "@type": "Product",
+        "name": gift.name,
+        "description": Array.isArray(gift.items) ? gift.items.join(", ") : "Personalised birthday return gift pack",
+        "brand": { "@type": "Brand", "name": "HoneyBee Learning" },
+        "offers": {
+          "@type": "Offer",
+          "priceCurrency": "INR",
+          "price": String(gift.price),
+          "availability": "https://schema.org/InStock",
+          "url": canonicalUrl
+        }
+      }
+    }))
+  }
+};
+
+const returnGiftsFaqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What are the best budget birthday return gifts for kids under ₹50 or ₹100?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "HoneyBee Learning offers 12 ready-to-gift personalised birthday return gift packs starting at ₹39 (Mini Fun Pack), ₹49 (Colour Fun Pack), ₹79 (Mini Practice Pack with 20-page activity book & crayons), and ₹99 (Mini Activity Pack / Little Learner Pack). Minimum order is 10 sets with Pan-India delivery."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the minimum order quantity for birthday return gifts?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Return gift packs start from a minimum order of 10 sets. Each pack comes neatly packed with personalised activity sheets or a book, stationery, and a thank-you card."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How early should I order return gifts before my child's birthday party?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "We design, print, and pack within 2–3 days after preview approval. Delivery takes 1–2 days in Chennai and 3–5 days across India."
+      }
+    }
+  ]
+};
 ---
 <BaseLayout
   title={title}
@@ -488,39 +563,18 @@ const extraStylesheets: string[] = [];
       }
     }
   </style>
-    <script is:inline type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    "name": "Birthday Return Gift Packs — HoneyBee Learning",
-    "description": "Personalised birthday return gift packs for kids, starting ₹39. Activity sheets, books & stationery combos. Pan-India delivery.",
-    "url": "https://honeybeelearning.co/return-gifts.html",
-    "provider": {
-      "@type": "LocalBusiness",
-      "name": "HoneyBee Learning",
-      "url": "https://honeybeelearning.co",
-      "telephone": "+918883624873",
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "Medavakkam",
-        "addressLocality": "Chennai",
-        "addressRegion": "Tamil Nadu",
-        "postalCode": "600100",
-        "addressCountry": "IN"
-      }
-    }
-  }
-  </script>
+    <script type="application/ld+json" set:html={JSON.stringify(returnGiftsSchema)} />
+    <script type="application/ld+json" set:html={JSON.stringify(returnGiftsFaqSchema)} />
     <meta name="keywords"
-    content="birthday return gifts Chennai, return gift packs kids, personalised return gifts India, birthday return gift combos, kids birthday return gifts under 100, activity book return gift, HoneyBee Learning return gifts, return gifts Medavakkam, birthday party gifts kids Chennai">
+    content="birthday return gifts Chennai, return gift packs kids, personalised return gifts India, birthday return gift combos under 50, kids birthday return gifts under 100, kids birthday return gifts under 200, useful return gifts for kids birthday party, school birthday return gifts, preschool return gifts India, activity book return gift, HoneyBee Learning return gifts, return gifts Medavakkam">
     <meta name="robots" content="index, follow">
     <meta name="author" content="Shanmugi, HoneyBee Learning">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="https://honeybeelearning.co/return-gifts.html">
-    <meta property="og:title" content="Birthday Return Gift Packs — HoneyBee Learning | From ₹39">
+    <meta property="og:url" content="https://honeybeelearning.co.in/return-gifts.html">
+    <meta property="og:title" content="Birthday Return Gift Packs for Kids — HoneyBee Learning | From ₹39">
     <meta property="og:description"
-    content="Personalised, educational, ready-to-gift packs for birthday parties. 12 combos from ₹39. Pan-India delivery.">
-    <meta property="og:image" content="https://honeybeelearning.co/images/logo/logo.png">
+    content="Personalised, educational, ready-to-gift packs for birthday parties. 12 combos from ₹39 to ₹250. MOQ 10 sets, Pan-India delivery.">
+    <meta property="og:image" content="https://honeybeelearning.co.in/images/logo/logo.png">
     <meta property="og:site_name" content="HoneyBee Learning">
     <meta property="og:locale" content="en_IN">
   </Fragment>

@@ -21,8 +21,8 @@ for (const dir of assetDirs) {
   }
 }
 
-// Ensure standalone files like CNAME, robots.txt, sitemap.xml, favicon.ico are preserved
-for (const file of ["CNAME", "robots.txt", "sitemap.xml", "favicon.ico"]) {
+// Ensure standalone files like CNAME, robots.txt, sitemap.xml, llms.txt, favicon.ico are preserved
+for (const file of ["CNAME", "robots.txt", "sitemap.xml", "llms.txt", "favicon.ico"]) {
   const src = path.join(root, file);
   const dest = path.join(output, file);
   try {

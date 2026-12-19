@@ -3,7 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
 const title = "Ocean Learning Kits — Activity Combo Kits for Kids | HoneyBee Learning";
 const description = "Ocean-themed combo learning kits for kids aged 3–9 years. Activity books, tracing, maze puzzles & coloring included. Screen-free learning starting ₹340. Order on WhatsApp – HoneyBee Learning, Chennai.";
-const canonicalUrl = "https://honeybeelearning.co/ocean-kits.html";
+const canonicalUrl = "https://honeybeelearning.co.in/ocean-kits.html";
 const activeNav = "ocean-kits.html";
 const extraStylesheets = ['css/ocean-kits.css'];
 ---
@@ -18,16 +18,33 @@ const extraStylesheets = ['css/ocean-kits.css'];
   hideFab={false}
 >
   <Fragment slot="head">
+    <script is:inline type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": "Ocean Learning Kits for Kids (Ages 3–9)",
+    "description": "Ocean-themed screen-free combo learning kits for kids aged 3–9 years with activity books, tracing, maze puzzles, and colouring.",
+    "brand": { "@type": "Brand", "name": "HoneyBee Learning" },
+    "image": "https://honeybeelearning.co.in/images/ocean-kits/hero-banner.png",
+    "offers": {
+      "@type": "Offer",
+      "priceCurrency": "INR",
+      "price": "340",
+      "availability": "https://schema.org/InStock",
+      "url": "https://honeybeelearning.co.in/ocean-kits.html"
+    }
+  }
+  </script>
     <meta name="keywords"
-    content="kids activity kit, ocean theme activity book, summer activity book for kids, kids learning kit, screen free learning activities, educational activity book for kids, ocean learning combo, kids activity combo Chennai, maze puzzle book for kids, coloring book combo India">
+    content="kids activity kit, ocean theme activity book, summer activity book for kids, kids learning kit, screen free learning activities, educational birthday gift for 3 to 9 year old, ocean learning combo, kids activity combo Chennai, maze puzzle book for kids, coloring book combo India">
     <meta name="robots" content="index, follow">
     <meta name="author" content="HoneyBee Learning">
     <meta property="og:type" content="product">
-    <meta property="og:url" content="https://honeybeelearning.co/ocean-kits.html">
+    <meta property="og:url" content="https://honeybeelearning.co.in/ocean-kits.html">
     <meta property="og:title" content="Ocean Learning Kits — HoneyBee Learning">
     <meta property="og:description"
     content="Ocean-themed activity combo kits for kids aged 3–9. Starting ₹340. Screen-free, fun and educational!">
-    <meta property="og:image" content="https://honeybeelearning.co/images/ocean-kits/hero-banner.png">
+    <meta property="og:image" content="https://honeybeelearning.co.in/images/ocean-kits/hero-banner.png">
     <meta property="og:site_name" content="HoneyBee Learning">
     <meta property="og:locale" content="en_IN">
   </Fragment>

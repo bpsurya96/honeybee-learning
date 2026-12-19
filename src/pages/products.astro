@@ -6,8 +6,7 @@ import productsOther from "../../data/products_other.json";
 import productsStories from "../../data/products_stories.json";
 import returnGifts from "../../data/return-gifts.json";
 
-const title = "All Products & Return Gifts \u2014 HoneyBee Learning | Personalised Kids Books";
-const description = "Explore all 56 handcrafted personalised activity books, wipe & clean reusable workbooks, divine moral stories, and birthday return gift packs from HoneyBee Learning, Chennai.";
+const title = "All Products & Kids Birthday Return Gifts — HoneyBee Learning";
 const canonicalUrl = "https://honeybeelearning.co.in/products.html";
 const activeNav = "products.html";
 
@@ -131,10 +130,40 @@ const allProducts = [
 ];
 
 const totalCount = allProducts.length;
+const description = `Explore all ${totalCount} handcrafted personalised activity books, wipe & clean reusable workbooks, divine bedtime stories, and birthday return gift packs (from ₹39) from HoneyBee Learning, Chennai.`;
 const customizedCount = normalizedActivity.length + normalizedReusable.length;
 const standardCount = normalizedOther.length;
 const divineCount = normalizedStories.length;
 const returnGiftsCount = normalizedReturnGifts.length;
+
+const catalogSchema = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "All HoneyBee Learning Products & Birthday Return Gifts",
+  "description": description,
+  "url": canonicalUrl,
+  "mainEntity": {
+    "@type": "ItemList",
+    "numberOfItems": totalCount,
+    "itemListElement": allProducts.map((p: any, idx: number) => ({
+      "@type": "ListItem",
+      "position": idx + 1,
+      "item": {
+        "@type": "Product",
+        "name": p.title,
+        "description": p.shortDesc,
+        "brand": { "@type": "Brand", "name": "HoneyBee Learning" },
+        "offers": {
+          "@type": "Offer",
+          "priceCurrency": "INR",
+          "price": String(p.price),
+          "availability": "https://schema.org/InStock",
+          "url": p.isGift ? "https://honeybeelearning.co.in/return-gifts.html" : `https://honeybeelearning.co.in/${p.link}`,
+        }
+      }
+    }))
+  }
+};
 ---
 <BaseLayout
   title={title}
@@ -145,6 +174,19 @@ const returnGiftsCount = normalizedReturnGifts.length;
   hideFooter={false}
   hideFab={false}
 >
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(catalogSchema)} />
+    <meta name="keywords"
+    content="kids birthday gifts India, personalised activity books for kids, wipe and clean reusable books, birthday return gifts Chennai, Tamil tracing workbook, baby learning book 0-1 year, phonics books for kids, divine bedtime stories kids, HoneyBee Learning catalog">
+    <meta name="robots" content="index, follow">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content={canonicalUrl}>
+    <meta property="og:title" content={title}>
+    <meta property="og:description" content={description}>
+    <meta property="og:image" content="https://honeybeelearning.co.in/images/logo/logo.png">
+    <meta property="og:site_name" content="HoneyBee Learning">
+    <meta property="og:locale" content="en_IN">
+  </Fragment>
   <main class="products-catalog-page">
     <div class="catalog-container">
 

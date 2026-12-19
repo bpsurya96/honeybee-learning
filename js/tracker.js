@@ -190,14 +190,25 @@
     var medLower = utmMedium.toLowerCase();
 
     if (hasUtm) {
-      if (srcLower.indexOf('insta') !== -1 || srcLower === 'ig') source = 'Instagram';
+      if (srcLower.indexOf('chatgpt') !== -1 || srcLower.indexOf('openai') !== -1) source = 'ChatGPT Search';
+      else if (srcLower.indexOf('perplexity') !== -1) source = 'Perplexity AI';
+      else if (srcLower.indexOf('gemini') !== -1) source = 'Gemini AI';
+      else if (srcLower.indexOf('claude') !== -1) source = 'Claude AI';
+      else if (srcLower.indexOf('copilot') !== -1) source = 'Copilot AI';
+      else if (srcLower.indexOf('insta') !== -1 || srcLower === 'ig') source = 'Instagram';
       else if (srcLower.indexOf('face') !== -1 || srcLower === 'fb') source = 'Facebook';
       else if (srcLower.indexOf('whats') !== -1 || srcLower === 'wa') source = 'WhatsApp';
       else if (srcLower.indexOf('google') !== -1) source = (medLower === 'cpc' || medLower === 'paid') ? 'Google Ads' : 'Google Search';
       else if (medLower === 'social') source = 'Social Media';
       else source = 'Campaign';
     } else if (refDomain) {
-      if (refDomain.indexOf('google.') !== -1 || refDomain === 'google.com') source = 'Google Search';
+      if (refDomain.indexOf('chatgpt.com') !== -1 || refDomain.indexOf('openai.com') !== -1) source = 'ChatGPT Search';
+      else if (refDomain.indexOf('perplexity.ai') !== -1) source = 'Perplexity AI';
+      else if (refDomain.indexOf('gemini.google.com') !== -1) source = 'Gemini AI';
+      else if (refDomain.indexOf('claude.ai') !== -1) source = 'Claude AI';
+      else if (refDomain.indexOf('copilot.microsoft.com') !== -1) source = 'Copilot AI';
+      else if (refDomain.indexOf('google.') !== -1 || refDomain === 'google.com') source = 'Google Search';
+      else if (refDomain.indexOf('bing.com') !== -1) source = 'Bing Search';
       else if (refDomain.indexOf('instagram.com') !== -1) source = 'Instagram';
       else if (refDomain.indexOf('facebook.com') !== -1 || refDomain === 'fb.me') source = 'Facebook';
       else if (refDomain.indexOf('whatsapp.com') !== -1 || refDomain === 'wa.me') source = 'WhatsApp';

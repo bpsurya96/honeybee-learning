@@ -1,11 +1,41 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import storiesData from "../../data/products_stories.json";
 
-const title = "Divine Story Books - Personalised God Tales for Kids | HoneyBee Learning";
-const description = "Personalised divine story books where gods speak your child name and teach good values. Krishna, Ganesha, Hanuman and more. Starting Rs.75. HoneyBee Learning, Chennai.";
-const canonicalUrl = "https://honeybeelearning.co/divine-stories.html";
+const title = "Divine Story Books — Personalised Bedtime Moral Tales for Kids | HoneyBee Learning";
+const description = "Personalised divine bedtime story books (₹86 each) where Krishna, Ganesha, Hanuman, Murugan, Siva, Saraswati, Lakshmi, Vishnu, Kali Maa, Jesus, Allah & Santa speak your child's name and teach good values.";
+const canonicalUrl = "https://honeybeelearning.co.in/divine-stories.html";
 const activeNav = "divine-stories.html";
 const extraStylesheets = ['css/divine-stories.css'];
+
+const divineSchema = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "Personalised Divine Bedtime Story Books — HoneyBee Learning",
+  "description": description,
+  "url": canonicalUrl,
+  "mainEntity": {
+    "@type": "ItemList",
+    "numberOfItems": storiesData.length,
+    "itemListElement": storiesData.map((s: any, idx: number) => ({
+      "@type": "ListItem",
+      "position": idx + 1,
+      "item": {
+        "@type": "Book",
+        "name": s.title,
+        "author": { "@type": "Person", "name": "Shanmugi" },
+        "publisher": { "@type": "Organization", "name": "HoneyBee Learning" },
+        "offers": {
+          "@type": "Offer",
+          "priceCurrency": "INR",
+          "price": String(s.price || 86),
+          "availability": "https://schema.org/InStock",
+          "url": canonicalUrl
+        }
+      }
+    }))
+  }
+};
 ---
 <BaseLayout
   title={title}
@@ -693,10 +723,17 @@ const extraStylesheets = ['css/divine-stories.css'];
       }
     }
   </style>
+    <script type="application/ld+json" set:html={JSON.stringify(divineSchema)} />
+    <meta name="keywords"
+    content="personalised divine story books for kids, Krishna bedtime storybook personalised, Ganesha storybook kids India, Hanuman moral story book, customised god story books with child name, mythological gift books for kids India, spiritual birthday gift for kids">
     <meta name="robots" content="index, follow">
-    <meta property="og:type" content="product">
-    <meta property="og:title" content="Divine Story Books - Where Gods Teach Your Child">
-    <meta property="og:image" content="https://honeybeelearning.co/images/logo/logo.png">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content={canonicalUrl}>
+    <meta property="og:title" content="Divine Story Books — Personalised Bedtime Moral Tales for Kids">
+    <meta property="og:description" content={description}>
+    <meta property="og:image" content="https://honeybeelearning.co.in/images/logo/logo.png">
+    <meta property="og:site_name" content="HoneyBee Learning">
+    <meta property="og:locale" content="en_IN">
   </Fragment>
 
 

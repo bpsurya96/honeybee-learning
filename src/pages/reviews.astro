@@ -4,7 +4,7 @@ import reviewsData from "../../data/reviews.json";
 
 const title = "Customer Reviews & Video Ratings — HoneyBee Learning (4.9★)";
 const description = "Read 100% verified parent reviews, unboxing photos, and watch real customer video testimonials for HoneyBee Learning personalised activity books, return gifts, and divine stories.";
-const canonicalUrl = "https://honeybeelearning.co/reviews.html";
+const canonicalUrl = "https://honeybeelearning.co.in/reviews.html";
 const activeNav = "reviews.html";
 const extraStylesheets = ['css/pages.css'];
 
@@ -14,6 +14,32 @@ const photoReviews = reviewsData.photos || [];
 const instaReels = reviewsData.instagram || [];
 
 const totalCount = textReviews.length + videoReviews.length + photoReviews.length;
+const allRatedEntries = [...textReviews, ...videoReviews, ...photoReviews];
+const avgRating = totalCount > 0 ? allRatedEntries.reduce((sum, r) => sum + (r.stars || 5), 0) / totalCount : 0;
+
+const reviewsSchema = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "name": "HoneyBee Learning",
+  "url": "https://honeybeelearning.co.in/",
+  "telephone": "+918883624873",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Medavakkam",
+    "addressLocality": "Chennai",
+    "addressRegion": "Tamil Nadu",
+    "postalCode": "600100",
+    "addressCountry": "IN"
+  },
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": avgRating.toFixed(2),
+    "bestRating": "5",
+    "worstRating": "1",
+    "ratingCount": String(totalCount),
+    "reviewCount": String(textReviews.length + videoReviews.length)
+  }
+};
 ---
 <BaseLayout
   title={title}
@@ -26,6 +52,13 @@ const totalCount = textReviews.length + videoReviews.length + photoReviews.lengt
   hideFab={false}
 >
   <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(reviewsSchema)} />
+    <meta name="robots" content="index, follow">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content={canonicalUrl}>
+    <meta property="og:title" content="Customer Reviews — HoneyBee Learning">
+    <meta property="og:description" content={description}>
+    <meta property="og:image" content="https://honeybeelearning.co.in/images/logo/logo.png">
     <style is:global>
     /* ═════════════════════════════════════════════════════════════
        REVIEWS HUB — CLEAN, AIRY, FULLY RESPONSIVE ARCHITECTURE
